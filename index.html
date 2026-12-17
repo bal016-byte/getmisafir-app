@@ -129,6 +129,31 @@
 
   /* Masalar */
   .tgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  .tmap{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:4px 0 16px}
+  .tm{position:relative;text-align:left;border-radius:16px;padding:12px 11px;min-height:92px;background:var(--card);border:1px solid var(--line);color:var(--text);font:inherit;cursor:pointer;display:flex;flex-direction:column;justify-content:space-between}
+  .tm b{font-size:17px}
+  .tm small{font-size:11.5px;color:var(--soft)}
+  .tm .am{font-size:15px;font-weight:700;color:var(--gold)}
+  .tm.dolu{border-color:rgba(242,183,5,.55);background:linear-gradient(160deg,rgba(242,183,5,.12),var(--card) 60%)}
+  .tm .nw{position:absolute;bottom:10px;right:9px;background:var(--red);color:#14120F;font-size:10.5px;font-weight:700;border-radius:999px;padding:1px 7px}
+  .ksum{display:flex;justify-content:space-between;font-size:14px;padding:4px 0 8px;color:var(--muted)}
+  .ksum b{color:var(--gold);font-size:16px}
+  details.links summary{cursor:pointer;font-weight:600;font-size:14.5px;padding:4px 0;list-style:none}
+  details.links summary::after{content:" ▾";color:var(--soft)}
+  .tsheet{position:fixed;inset:0;background:rgba(0,0,0,.62);z-index:60;display:flex;align-items:flex-end;justify-content:center}
+  .tsheet .in{background:var(--card);border:1px solid var(--line);border-radius:22px 22px 0 0;width:100%;max-width:560px;max-height:88vh;overflow:auto;padding:18px 18px max(18px,env(safe-area-inset-bottom))}
+  .tshd{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
+  .tshd h3{margin:0;font-size:22px}
+  .tshd p{margin:3px 0 0;font-size:13px;color:var(--muted)}
+  .tsx{background:var(--card2);border:1px solid var(--line);color:var(--text);border-radius:50%;width:40px;height:40px;font-size:22px;cursor:pointer;flex:0 0 auto}
+  .tsi{display:flex;justify-content:space-between;gap:10px;padding:9px 0;border-bottom:1px solid var(--line);font-size:14.5px}
+  .tsi span:last-child{font-weight:600;white-space:nowrap}
+  .tspend{font-size:13px;color:var(--red);margin:10px 0 0}
+  .tstot{display:flex;justify-content:space-between;align-items:baseline;padding:14px 0 6px;font-size:15px}
+  .tstot b{font-size:26px;color:var(--gold)}
+  .tsclose{width:100%;min-height:52px;border:0;border-radius:14px;background:var(--gold);color:#14120F;font:700 16px Poppins,sans-serif;cursor:pointer;margin-top:6px}
+  .tsclose:disabled{opacity:.5}
+  .tsnote{font-size:12.5px;color:var(--soft);margin:10px 0 0;line-height:1.5}
   .tcard{padding:14px;border-radius:16px;background:var(--card);border:1px solid var(--line);display:flex;flex-direction:column;gap:8px}
   .tcard b{font-size:20px}
   .tcard code{font-size:11px;color:var(--soft);overflow-wrap:anywhere}
@@ -214,9 +239,14 @@
   <!-- Masalar -->
   <main class="wrap" id="vTables" hidden>
     <h1 class="ttl">Masalar</h1>
-    <p class="sub">Her masanın kendi linki var. QR koda ve NFC etiketine bu link yazılır.</p>
-    <div class="stepper" id="tStep"><span style="font-size:14px;color:var(--muted)">Masa sayısı</span><button type="button" id="tMinus" aria-label="Masa azalt">−</button><b id="tCount"></b><button type="button" id="tPlus" aria-label="Masa ekle">+</button></div>
-    <div class="tgrid" id="tGrid"></div>
+    <p class="sub" id="tSub"></p>
+    <div class="tmap" id="tMap"></div>
+    <div class="box" id="closedBox"><h3>Bugün kapanan hesaplar</h3><div class="ksum" id="kSum"></div><div id="closedList"></div></div>
+    <details class="box links" id="linkBox"><summary>Masa linkleri ve masa sayısı</summary>
+      <p class="sub" style="margin-top:10px">Her masanın kendi linki var. QR koda ve NFC etiketine bu link yazılır.</p>
+      <div class="stepper" id="tStep"><span style="font-size:14px;color:var(--muted)">Masa sayısı</span><button type="button" id="tMinus" aria-label="Masa azalt">−</button><b id="tCount"></b><button type="button" id="tPlus" aria-label="Masa ekle">+</button></div>
+      <div class="tgrid" id="tGrid"></div>
+    </details>
   </main>
 
   <!-- Daha fazla -->
@@ -230,6 +260,17 @@
   </main>
 
   <nav class="tabbar" aria-label="Uygulama menüsü"><div class="in" id="tabs"></div></nav>
+</div>
+
+<div class="tsheet" id="tSheet" hidden role="dialog" aria-modal="true" aria-labelledby="tsT">
+  <div class="in">
+    <div class="tshd"><div><h3 id="tsT"></h3><p id="tsSub"></p></div><button type="button" class="tsx" id="tsX" aria-label="Kapat">×</button></div>
+    <div id="tsItems"></div>
+    <p class="tspend" id="tsPend" hidden></p>
+    <div class="tstot"><span>Toplam</span><b id="tsTot"></b></div>
+    <button type="button" class="tsclose" id="tsClose">Hesabı kapat</button>
+    <p class="tsnote" id="tsNote"></p>
+  </div>
 </div>
 
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
@@ -310,12 +351,12 @@ document.getElementById('logout').addEventListener('click', function(){ liveStop
 
 /* ---------- Sipariş kanalı (menüyle aynı) ---------- */
 var KEY = null, bc = null;
-var prevSt = {}, unsubs = [];
+var prevSt = {}, unsubs = [], TBL = {}, CLOSED = [], sheetMasa = null;
 function bizRef(){ return FB.db.collection('businesses').doc(B.kod); }
 var Bus = {
   all: function(){ return getJ(KEY, []); },
   save: function(a){
-    a = a.slice(-80); setJ(KEY, a);
+    a = a.slice(-400); setJ(KEY, a);
     if (!FB.db || !B) return;
     var col = bizRef().collection('orders');
     a.forEach(function(m){
@@ -331,8 +372,11 @@ function liveStart(){
   unsubs.push(bizRef().collection('orders').where('t', '>=', since).orderBy('t').onSnapshot(function(qs){
     var arr = []; prevSt = {};
     qs.forEach(function(d){ var x = d.data(); x.id = d.id; arr.push(x); prevSt[x.id] = x.status; });
-    setJ(KEY, arr.slice(-80)); if (!me) return; check(); renderMenuIfOpen(); if (view === 'more') renderMore();
+    setJ(KEY, arr.slice(-400)); if (!me) return; check(); renderMenuIfOpen(); if (view === 'more') renderMore(); if (view === 'tables') renderTables();
   }, function(){ toast('Canlı bağlantı kesildi. Sayfayı yenileyin.'); }));
+  var d0 = new Date(); d0.setHours(0, 0, 0, 0);
+  unsubs.push(bizRef().collection('tables').onSnapshot(function(qs){ TBL = {}; qs.forEach(function(d){ TBL[d.id] = d.data().closedAt || 0; }); if (me && view === 'tables') renderTables(); refreshSheet(); }, function(){}));
+  unsubs.push(bizRef().collection('closures').where('closedAt', '>=', d0.getTime()).orderBy('closedAt').onSnapshot(function(qs){ CLOSED = []; qs.forEach(function(d){ CLOSED.push(d.data()); }); if (me && view === 'tables') renderTables(); }, function(){}));
   unsubs.push(bizRef().collection('public').doc('menu').onSnapshot(function(d){ setJ(ovKey(), d.exists ? d.data() : {}); if (me) renderMenuIfOpen(); }, function(){}));
 }
 function initBus(){
@@ -484,19 +528,88 @@ function renderMenuIfOpen(){ if (me && view === 'menu') renderMenu(); }
 /* ---------- Masalar ---------- */
 function baseUrl(){ return new URL(B.menu, location.href).href; }
 function tableCount(){ return getJ('gm_tables_' + B.kod, B.masa); }
+function tableState(no){
+  var key = String(no), since = TBL[key] || 0;
+  var os = Bus.all().filter(function(m){ return String(m.masa) === key && m.type === 'siparis' && m.t > since && m.status !== 'red'; });
+  var acc = os.filter(function(m){ return m.status !== 'yeni'; }), pend = os.filter(function(m){ return m.status === 'yeni'; });
+  var items = {}, total = 0;
+  acc.forEach(function(m){ total += m.total || 0; (m.items || []).forEach(function(it){ var k = it.tr; if (!items[k]) items[k] = { q:0, sum:0 }; items[k].q += it.q; items[k].sum += it.sum; }); });
+  return { acc:acc, pend:pend, items:items, total:total, from: os.length ? os[0].t : null, dolu: os.length > 0 };
+}
+function since(t){ var m = Math.max(1, Math.round((Date.now() - t) / 60000)); return m < 60 ? m + ' dk' : Math.floor(m / 60) + ' sa ' + (m % 60) + ' dk'; }
 function renderTables(){
-  var n = tableCount(), canEdit = me.role === 'sahip';
-  document.getElementById('tStep').hidden = !canEdit; document.getElementById('tCount').textContent = n;
+  var n = tableCount(), owner = me.role === 'sahip', map = document.getElementById('tMap'), full = 0, open = 0;
+  map.textContent = '';
+  var nums = []; for (var i = 1; i <= n; i++) nums.push(String(i));
+  Bus.all().forEach(function(m){ var k = String(m.masa); if (m.type === 'siparis' && nums.indexOf(k) < 0 && m.t > (TBL[k] || 0) && m.status !== 'red') nums.push(k); });
+  nums.forEach(function(k){
+    var st = tableState(k), b = el('button', 'tm' + (st.dolu ? ' dolu' : '')); b.type = 'button';
+    b.appendChild(el('b', null, 'Masa ' + k));
+    if (st.dolu) { full++; open += st.total; b.appendChild(el('span', 'am', tl(st.total))); b.appendChild(el('small', null, since(st.from))); }
+    else b.appendChild(el('small', null, 'Boş'));
+    if (st.pend.length) b.appendChild(el('span', 'nw', st.pend.length + ' yeni'));
+    b.setAttribute('aria-label', 'Masa ' + k + (st.dolu ? ', dolu, hesap ' + tl(st.total) : ', boş'));
+    b.addEventListener('click', function(){ openSheet(k); });
+    map.appendChild(b);
+  });
+  document.getElementById('tSub').textContent = full + ' dolu · ' + (nums.length - full) + ' boş' + (full ? ' · açık hesap ' + tl(open) : '');
+  document.getElementById('closedBox').hidden = !owner;
+  if (owner) {
+    var tot = CLOSED.reduce(function(s, c){ return s + (c.total || 0); }, 0), ks = document.getElementById('kSum'); ks.textContent = '';
+    ks.appendChild(el('span', null, CLOSED.length + ' hesap kapandı')); ks.appendChild(el('b', null, tl(tot)));
+    var cl = document.getElementById('closedList'); cl.textContent = '';
+    if (!CLOSED.length) cl.appendChild(el('div', 'li', 'Bugün henüz kapanan hesap yok.'));
+    CLOSED.slice().reverse().forEach(function(c){ var r = el('div', 'li'); r.appendChild(el('span', null, 'Masa ' + c.masa + ' · ' + new Date(c.closedAt).toLocaleTimeString('tr-TR', { hour:'2-digit', minute:'2-digit' }))); r.appendChild(el('span', null, tl(c.total))); cl.appendChild(r); });
+  }
+  document.getElementById('linkBox').hidden = !owner;
+  document.getElementById('tStep').hidden = !owner; document.getElementById('tCount').textContent = n;
   var g = document.getElementById('tGrid'); g.textContent = '';
-  for (var i = 1; i <= n; i++) (function(i){
+  if (owner) for (var x = 1; x <= n; x++) (function(i){
     var url = baseUrl() + '?masa=' + i, c = el('div', 'tcard');
     c.appendChild(el('b', null, 'Masa ' + i)); c.appendChild(el('code', null, url.replace(/^https?:\/\//, '')));
     var row = el('div', 'row'), a = el('a', null, 'Aç'); a.href = url; a.target = '_blank'; a.rel = 'noopener';
     var cp = el('button', null, 'Kopyala'); cp.type = 'button';
     cp.addEventListener('click', function(){ try { navigator.clipboard.writeText(url).then(function(){ toast('Masa ' + i + ' linki kopyalandı'); }, function(){}); } catch(e) {} });
     row.appendChild(a); row.appendChild(cp); c.appendChild(row); g.appendChild(c);
-  })(i);
+  })(x);
+  refreshSheet();
 }
+function openSheet(k){ sheetMasa = k; document.getElementById('tSheet').hidden = false; refreshSheet(); document.getElementById('tsX').focus(); }
+function closeSheet(){ sheetMasa = null; document.getElementById('tSheet').hidden = true; }
+function refreshSheet(){
+  if (!sheetMasa || !me) return;
+  var st = tableState(sheetMasa), owner = me.role === 'sahip';
+  document.getElementById('tsT').textContent = 'Masa ' + sheetMasa;
+  document.getElementById('tsSub').textContent = st.dolu ? st.acc.length + ' sipariş · ' + since(st.from) + ' önce açıldı' : 'Masa boş';
+  var L = document.getElementById('tsItems'); L.textContent = '';
+  var keys = Object.keys(st.items);
+  if (!keys.length) L.appendChild(el('div', 'tsi', st.pend.length ? 'Henüz onaylanmış sipariş yok.' : 'Bu masada açık hesap yok.'));
+  keys.forEach(function(k){ var r = el('div', 'tsi'); r.appendChild(el('span', null, st.items[k].q + ' × ' + k)); r.appendChild(el('span', null, tl(st.items[k].sum))); L.appendChild(r); });
+  var pe = document.getElementById('tsPend'); pe.hidden = !st.pend.length;
+  pe.textContent = st.pend.length + ' sipariş henüz alınmadı, hesaba eklenmedi.';
+  document.getElementById('tsTot').textContent = tl(st.total);
+  var cb = document.getElementById('tsClose'); cb.hidden = !owner || !st.dolu;
+  document.getElementById('tsNote').textContent = owner ? (st.dolu ? 'Ödemeyi aldıktan sonra hesabı kapatın. Masa boşa düşer, hesap kayıtlarda kalır.' : '') : 'Hesabı kasadaki yönetici kapatır.';
+}
+document.getElementById('tsX').addEventListener('click', closeSheet);
+document.getElementById('tSheet').addEventListener('click', function(e){ if (e.target.id === 'tSheet') closeSheet(); });
+document.addEventListener('keydown', function(e){ if (e.key === 'Escape' && sheetMasa) closeSheet(); });
+document.getElementById('tsClose').addEventListener('click', function(){
+  var k = sheetMasa, st = tableState(k); if (!k || me.role !== 'sahip') return;
+  var msg = 'Masa ' + k + ' hesabı ' + tl(st.total) + ' olarak kapatılsın mı?';
+  if (st.pend.length) msg += '\n\nHenüz alınmamış ' + st.pend.length + ' sipariş iptal edilecek.';
+  if (!confirm(msg)) return;
+  var btn = this; btn.disabled = true;
+  var now = Date.now(), items = Object.keys(st.items).map(function(n){ return { tr:n, q:st.items[n].q, sum:st.items[n].sum }; });
+  var rec = { masa:String(k), items:items, total:st.total, orders:st.acc.map(function(m){ return m.id; }), openedAt:st.from, closedAt:now, by:me.user };
+  var id = now.toString(36) + Math.random().toString(36).slice(2, 6);
+  if (st.pend.length) { var a = Bus.all(); a.forEach(function(m){ if (st.pend.some(function(p){ return p.id === m.id; })) m.status = 'red'; }); Bus.save(a); }
+  bizRef().collection('closures').doc(id).set(rec)
+    .then(function(){ return bizRef().collection('tables').doc(String(k)).set({ closedAt:now }); })
+    .then(function(){ toast('Masa ' + k + ' kapatıldı · ' + tl(st.total)); closeSheet(); })
+    .catch(function(){ toast('Kapatılamadı, bağlantıyı kontrol edin.'); })
+    .then(function(){ btn.disabled = false; });
+});
 document.getElementById('tMinus').addEventListener('click', function(){ setJ('gm_tables_' + B.kod, Math.max(1, tableCount() - 1)); renderTables(); });
 document.getElementById('tPlus').addEventListener('click', function(){ setJ('gm_tables_' + B.kod, Math.min(99, tableCount() + 1)); renderTables(); });
 
