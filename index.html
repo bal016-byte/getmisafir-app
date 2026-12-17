@@ -1,0 +1,525 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#14120F">
+<meta name="robots" content="noindex">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="getmisafir">
+<title>getmisafir · İşletme</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap">
+<style>
+  :root{ --bg:#14120F; --card:#1E1B17; --card2:#28241E; --line:#36312A; --text:#F5EFE3; --muted:#B8B0A2; --soft:#958E81; --gold:#F2B705; --goldInk:#14120F; --green:#8BC48A; --orange:#F0A35E; --teal:#5CC8B8; --red:#FF8A7A; }
+  *{box-sizing:border-box}
+  html,body{margin:0;background:var(--bg);color:var(--text);font-family:Poppins,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+  button,input{font-family:inherit}
+  [hidden]{display:none !important}
+  .wm{font-weight:700;letter-spacing:-1px;color:var(--text);line-height:1}
+  .wm span{font-weight:400;color:#B9B0A2}
+
+  /* Açılış tanıtımı */
+  .splash{position:fixed;inset:0;z-index:100;background:#14120F;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;padding:30px;text-align:center;transition:opacity .45s ease}
+  .splash.out{opacity:0;pointer-events:none}
+  .splash .lg{width:150px;height:150px;animation:pop .7s cubic-bezier(.2,.9,.3,1.2) both}
+  .splash .wm{font-size:52px;animation:rise .6s .35s ease both}
+  .splash .sl{margin:0;font-size:18px;font-weight:500;letter-spacing:.3px;color:#F2B705;animation:rise .6s .7s ease both}
+  .splash .sl2{margin:-12px 0 0;font-size:14px;color:#B9B0A2;animation:rise .6s .9s ease both}
+  .splash .bar{position:absolute;left:50%;bottom:calc(48px + env(safe-area-inset-bottom));width:120px;height:3px;margin-left:-60px;border-radius:2px;background:#36312A;overflow:hidden}
+  .splash .bar i{display:block;height:100%;width:0;background:#F2B705;animation:fill 3s linear forwards}
+  @keyframes pop{from{opacity:0;transform:scale(.6)}to{opacity:1;transform:scale(1)}}
+  @keyframes rise{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+  @keyframes fill{to{width:100%}}
+  @media (prefers-reduced-motion: reduce){.splash .lg,.splash .wm,.splash .sl,.splash .sl2,.splash .bar i{animation:none}.splash .bar i{width:100%}}
+
+  /* Giriş */
+  .login{min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;justify-content:center;gap:22px;max-width:420px;margin:0 auto;padding:30px 22px calc(30px + env(safe-area-inset-bottom))}
+  .logo{display:flex;flex-direction:column;align-items:center;gap:12px;text-align:center}
+  .logo .mark{width:76px;height:76px;border-radius:22px;background:var(--gold);color:var(--goldInk);display:flex;align-items:center;justify-content:center}
+  .logo .wm{font-size:40px}
+  .logo p{margin:0;font-size:13px;letter-spacing:2px;text-transform:uppercase;color:var(--soft)}
+  .f{display:flex;flex-direction:column;gap:6px}
+  .f label{font-size:12px;font-weight:500;color:var(--muted)}
+  .f input{min-height:54px;padding:0 16px;border-radius:14px;border:1px solid var(--line);background:var(--card);color:var(--text);font-size:17px;width:100%}
+  .f input:focus{outline:2px solid var(--gold);outline-offset:1px}
+  .btn{min-height:54px;border:0;border-radius:14px;background:var(--gold);color:var(--goldInk);font:600 16px Poppins,sans-serif;cursor:pointer}
+  .err{margin:0;text-align:center;color:var(--red);font-size:14px}
+  .hint{margin:0;padding:12px 14px;border:1px dashed var(--line);border-radius:12px;font-size:12px;line-height:1.7;color:var(--soft);text-align:center}
+  .hint b{color:var(--gold)}
+
+  /* Uygulama */
+  .app{min-height:100vh;padding-bottom:calc(86px + env(safe-area-inset-bottom))}
+  .head{position:sticky;top:0;z-index:10;background:rgba(20,18,15,.96);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+  .head-in{max-width:640px;margin:0 auto;padding:12px 16px;display:flex;align-items:center;justify-content:space-between;gap:10px}
+  .biz{display:flex;align-items:center;gap:10px;min-width:0}
+  .biz .av{width:40px;height:40px;flex:0 0 auto;border-radius:12px;background:var(--card2);border:1px solid var(--line);display:flex;align-items:center;justify-content:center;font-weight:700;color:var(--gold)}
+  .biz b{display:block;font-size:16px;font-weight:600;line-height:1.2}
+  .biz small{display:block;font-size:12px;color:var(--soft)}
+  .live{display:inline-flex;align-items:center;gap:6px;font-size:11px;color:var(--muted)}
+  .live i{width:7px;height:7px;border-radius:50%;background:var(--green)}
+  .wrap{max-width:640px;margin:0 auto;padding:16px}
+  .ttl{margin:4px 0 2px;font-size:24px;font-weight:600}
+  .sub{margin:0 0 14px;font-size:13px;color:var(--muted)}
+  .tabbar{position:fixed;left:0;right:0;bottom:0;z-index:20;background:rgba(20,18,15,.97);border-top:1px solid var(--line);padding:6px 8px calc(6px + env(safe-area-inset-bottom))}
+  .tabbar .in{max-width:640px;margin:0 auto;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px}
+  .tabbar button{position:relative;min-height:58px;border:0;border-radius:14px;background:transparent;color:var(--soft);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font:500 11px Poppins,sans-serif;cursor:pointer}
+  .tabbar button[aria-current="page"]{color:var(--gold);background:rgba(242,183,5,.08)}
+  .tabbar .dot{position:absolute;top:6px;right:calc(50% - 22px);min-width:18px;height:18px;padding:0 5px;border-radius:999px;background:var(--gold);color:var(--goldInk);font-size:11px;font-weight:700;line-height:18px}
+  .tb{min-height:44px;display:inline-flex;align-items:center;gap:8px;padding:0 14px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--text);font:500 13px Poppins,sans-serif;cursor:pointer}
+  .tb.warn{border-color:var(--orange);color:var(--orange);animation:warn 1.2s ease-in-out infinite}
+  .tb.on{border-color:var(--gold);color:var(--gold)}
+  .tools{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+  .seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;padding:4px;margin-bottom:12px;border-radius:14px;background:var(--card)}
+  .seg button{min-height:44px;border:0;border-radius:10px;background:transparent;color:var(--muted);font:600 14px Poppins,sans-serif;cursor:pointer}
+  .seg button[aria-selected="true"]{background:var(--card2);color:var(--text)}
+  .seg .n{display:inline-block;min-width:20px;margin-left:6px;padding:0 6px;border-radius:999px;background:var(--line);font-size:12px;line-height:20px}
+  .seg .n.hot{background:var(--gold);color:var(--goldInk)}
+
+  /* Sipariş kartları */
+  .list{display:flex;flex-direction:column;gap:12px}
+  .card{border-radius:18px;background:var(--card);border:1px solid var(--line);padding:16px;display:flex;flex-direction:column;gap:10px}
+  .card.siparis{box-shadow:inset 0 3px 0 var(--gold)} .card.istek{box-shadow:inset 0 3px 0 var(--orange)} .card.hesap{box-shadow:inset 0 3px 0 var(--teal)}
+  .card.flash{animation:flash 1s ease-in-out 3} .card.done{opacity:.55}
+  .ch{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
+  .masa{font-size:28px;font-weight:700;line-height:1}
+  .meta{display:flex;flex-direction:column;align-items:flex-end;gap:4px;font-size:12px;color:var(--muted);text-align:right}
+  .type{font-size:11px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase}
+  .siparis .type{color:var(--gold)} .istek .type{color:var(--orange)} .hesap .type{color:var(--teal)}
+  .it{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-bottom:1px solid var(--line);font-size:18px;font-weight:600}
+  .it span:last-child{color:var(--muted);font-size:15px;font-weight:500;white-space:nowrap}
+  .note{padding:10px 12px;border-radius:10px;background:rgba(240,163,94,.13);color:var(--orange);font-size:15px;font-weight:600}
+  .tot{display:flex;justify-content:space-between;font-size:14px;color:var(--muted)} .tot b{color:var(--text);font-size:18px}
+  .req{margin:0;font-size:22px;font-weight:600;line-height:1.3}
+  .act{display:flex;gap:8px}
+  .act button{flex:1;min-height:52px;border-radius:14px;border:0;font:600 16px Poppins,sans-serif;cursor:pointer}
+  .b1{background:var(--gold);color:var(--goldInk)} .istek .b1{background:var(--orange)} .hesap .b1{background:var(--teal)}
+  .b2{background:var(--card2);color:var(--text);border:1px solid var(--line) !important}
+  .act .b3{flex:0 0 auto;padding:0 16px;background:transparent;color:var(--red);border:1px solid rgba(255,138,122,.45) !important}
+  .act .b3.armed{background:var(--red);color:#1A0E0C}
+  .rejl{align-self:flex-start;padding:4px 10px;border-radius:999px;background:rgba(255,138,122,.14);color:var(--red);font-size:12px;font-weight:700;letter-spacing:1px;text-transform:uppercase}
+  .empty{padding:36px 16px;text-align:center;color:var(--soft);font-size:14px;border:1px dashed var(--line);border-radius:18px}
+
+  /* Menü düzenleme */
+  .banner{display:flex;gap:10px;align-items:flex-start;padding:12px 14px;margin-bottom:14px;border-radius:14px;background:rgba(242,183,5,.08);border:1px solid rgba(242,183,5,.3);font-size:13px;color:var(--muted)}
+  .banner b{color:var(--gold)}
+  .mcat{margin:20px 0 8px;display:flex;justify-content:space-between;align-items:baseline}
+  .mcat h3{margin:0;font-size:17px;font-weight:600}
+  .mcat small{font-size:12px;color:var(--soft)}
+  .mrow{display:flex;align-items:center;gap:10px;padding:12px 14px;border-radius:14px;background:var(--card);border:1px solid var(--line);margin-bottom:8px}
+  .mrow.off{opacity:.6}
+  .mrow .nm{flex:1;min-width:0}
+  .mrow .nm b{display:block;font-size:15px;font-weight:600}
+  .mrow .nm small{display:block;font-size:12px;color:var(--soft)}
+  .mrow .nm small.so{color:var(--red);font-weight:600}
+  .price-in{width:92px;min-height:44px;padding:0 10px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--text);font:600 15px Poppins,sans-serif;text-align:right}
+  .price-in:focus{outline:2px solid var(--gold);outline-offset:1px}
+  .mrow .pr{min-width:64px;text-align:right;font-size:15px;font-weight:600;white-space:nowrap}
+  .ib{width:40px;height:40px;flex:0 0 auto;border-radius:10px;border:1px solid var(--line);background:var(--card2);color:var(--muted);display:flex;align-items:center;justify-content:center;cursor:pointer}
+  .ib.ok{background:var(--gold);border-color:var(--gold);color:var(--goldInk)}
+  .sw{position:relative;width:52px;height:32px;flex:0 0 auto;border-radius:999px;border:0;background:var(--line);cursor:pointer}
+  .sw::after{content:'';position:absolute;top:4px;left:4px;width:24px;height:24px;border-radius:50%;background:var(--text);transition:transform .15s}
+  .sw[aria-checked="true"]{background:var(--green)}
+  .sw[aria-checked="true"]::after{transform:translateX(20px)}
+  .sw-l{font-size:11px;color:var(--soft);text-align:center;margin-top:2px}
+
+  /* Masalar */
+  .tgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  .tcard{padding:14px;border-radius:16px;background:var(--card);border:1px solid var(--line);display:flex;flex-direction:column;gap:8px}
+  .tcard b{font-size:20px}
+  .tcard code{font-size:11px;color:var(--soft);overflow-wrap:anywhere}
+  .tcard .row{display:flex;gap:6px}
+  .tcard .row a,.tcard .row button{flex:1;min-height:40px;border-radius:10px;border:1px solid var(--line);background:var(--card2);color:var(--text);font:500 12px Poppins,sans-serif;display:flex;align-items:center;justify-content:center;text-decoration:none;cursor:pointer}
+  .stepper{display:flex;align-items:center;gap:10px;margin-bottom:14px}
+  .stepper button{width:44px;height:44px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--text);font-size:20px;cursor:pointer}
+  .stepper b{min-width:40px;text-align:center;font-size:20px}
+
+  /* Daha fazla */
+  .kpis{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-bottom:14px}
+  .kpi{padding:14px;border-radius:16px;background:var(--card);border:1px solid var(--line)}
+  .kpi span{display:block;font-size:12px;color:var(--muted)}
+  .kpi b{display:block;margin-top:4px;font-size:26px;font-weight:700;color:var(--gold)}
+  .box{padding:16px;border-radius:16px;background:var(--card);border:1px solid var(--line);margin-bottom:12px}
+  .box h3{margin:0 0 10px;font-size:13px;font-weight:600;letter-spacing:1.2px;text-transform:uppercase;color:var(--gold)}
+  .li{display:flex;justify-content:space-between;gap:10px;padding:9px 0;border-bottom:1px solid var(--line);font-size:14px}
+  .li:last-child{border-bottom:0}
+  .li span:last-child{color:var(--muted)}
+  .out{width:100%;min-height:50px;border-radius:14px;border:1px solid var(--line);background:transparent;color:var(--red);font:600 15px Poppins,sans-serif;cursor:pointer}
+  .toast{position:fixed;left:50%;top:calc(12px + env(safe-area-inset-top));transform:translateX(-50%);z-index:60;max-width:calc(100% - 28px);padding:12px 18px;border-radius:14px;background:var(--gold);color:var(--goldInk);font-weight:600;font-size:15px;box-shadow:0 10px 30px rgba(0,0,0,.5)}
+  @keyframes flash{0%,100%{background:var(--card)}50%{background:#3A3010}}
+  @keyframes warn{0%,100%{box-shadow:0 0 0 0 rgba(240,163,94,.4)}50%{box-shadow:0 0 0 6px rgba(240,163,94,0)}}
+  @media (prefers-reduced-motion: reduce){.card.flash,.tb.warn{animation:none}.sw::after{transition:none}}
+</style>
+</head>
+<body>
+<div class="splash" id="splash" role="img" aria-label="getmisafir · Every table speaks your language.">
+  <svg class="lg" viewBox="12 -4 192 192" aria-hidden="true"><path d="M52 40h88a28 28 0 0 1 28 28v52a28 28 0 0 1-28 28H92l-30 24 4-24H52a28 28 0 0 1-28-28V68a28 28 0 0 1 28-28z" fill="#F2B705"/><text x="96" y="122" text-anchor="middle" font-family="Poppins, sans-serif" font-weight="800" font-size="88" fill="#14120F">m</text><path d="M160 22a26 26 0 0 1 18 18M164 8a40 40 0 0 1 28 28" fill="none" stroke="#F2B705" stroke-width="7" stroke-linecap="round"/></svg>
+  <div class="wm" aria-hidden="true"><span>get</span>misafir</div>
+  <p class="sl" aria-hidden="true">Every table speaks your language.</p>
+  <p class="sl2" aria-hidden="true">Her masa sizin dilinizi konuşur.</p>
+  <div class="bar" aria-hidden="true"><i></i></div>
+</div>
+
+<!-- ============ GİRİŞ ============ -->
+<section class="login" id="login" hidden>
+  <div class="logo">
+    <svg class="lg" width="110" height="110" viewBox="12 -4 192 192" role="img" aria-label="getmisafir logosu"><path d="M52 40h88a28 28 0 0 1 28 28v52a28 28 0 0 1-28 28H92l-30 24 4-24H52a28 28 0 0 1-28-28V68a28 28 0 0 1 28-28z" fill="#F2B705"/><text x="96" y="122" text-anchor="middle" font-family="Poppins, sans-serif" font-weight="800" font-size="88" fill="#14120F">m</text><path d="M160 22a26 26 0 0 1 18 18M164 8a40 40 0 0 1 28 28" fill="none" stroke="#F2B705" stroke-width="7" stroke-linecap="round"/></svg>
+    <div class="wm"><span>get</span>misafir</div>
+    <p>İşletme girişi</p>
+  </div>
+  <form id="lgForm" style="display:flex;flex-direction:column;gap:14px" novalidate>
+    <div class="f"><label for="lgUser">Kullanıcı adı</label><input id="lgUser" autocomplete="username" autocapitalize="off" spellcheck="false"></div>
+    <div class="f"><label for="lgPass">Şifre</label><input id="lgPass" type="password" autocomplete="current-password"></div>
+    <p class="err" id="lgErr" role="alert" hidden></p>
+    <button type="submit" class="btn">Giriş yap</button>
+  </form>
+  <p class="hint">Demo hesaplar:<br>İşletme sahibi: <b>lodos</b> · şifre <b>1234</b><br>Garson: <b>garson.lodos</b> · şifre <b>1111</b></p>
+</section>
+
+<!-- ============ UYGULAMA ============ -->
+<div class="app" id="app" hidden>
+  <header class="head"><div class="head-in">
+    <div class="biz"><span class="av" id="bizAv"></span><span><b id="bizName"></b><small id="bizRole"></small></span></div>
+    <span class="live"><i></i>Demo · bu cihaz</span>
+  </div></header>
+
+  <!-- Siparişler -->
+  <main class="wrap" id="vOrders">
+    <h1 class="ttl">Siparişler</h1>
+    <p class="sub">Müşteri hangi dilde yazarsa yazsın, burada Türkçe ve masa numarasıyla görünür.</p>
+    <div class="tools">
+      <button type="button" class="tb" id="soundBtn" aria-pressed="false"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg><span id="soundTxt">Sesli bildirimi aç</span></button>
+      <button type="button" class="tb" id="demoBtn">+ Örnek sipariş</button>
+    </div>
+    <div class="seg" role="tablist" aria-label="Durum">
+      <button type="button" role="tab" data-o="yeni" aria-selected="true">Yeni<span class="n" id="n-yeni">0</span></button>
+      <button type="button" role="tab" data-o="alindi" aria-selected="false">Alınan<span class="n" id="n-alindi">0</span></button>
+      <button type="button" role="tab" data-o="bitti" aria-selected="false">Biten<span class="n" id="n-bitti">0</span></button>
+    </div>
+    <div class="list" id="oList" aria-live="polite"></div>
+  </main>
+
+  <!-- Menü -->
+  <main class="wrap" id="vMenu" hidden>
+    <h1 class="ttl">Menü</h1>
+    <p class="sub">Fiyatı değiştirin ya da biten ürünü kapatın. Müşteri menüsü anında güncellenir.</p>
+    <div class="banner"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#F2B705" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:0 0 auto"><circle cx="12" cy="12" r="9"/><path d="M12 8v4M12 16h.01"/></svg><span><b>Tükendi</b> yapılan ürün menüde görünür ama sipariş edilemez. Önerilerden ve hikâyelerden de çıkar.</span></div>
+    <div id="mList"></div>
+  </main>
+
+  <!-- Masalar -->
+  <main class="wrap" id="vTables" hidden>
+    <h1 class="ttl">Masalar</h1>
+    <p class="sub">Her masanın kendi linki var. QR koda ve NFC etiketine bu link yazılır.</p>
+    <div class="stepper" id="tStep"><span style="font-size:14px;color:var(--muted)">Masa sayısı</span><button type="button" id="tMinus" aria-label="Masa azalt">−</button><b id="tCount"></b><button type="button" id="tPlus" aria-label="Masa ekle">+</button></div>
+    <div class="tgrid" id="tGrid"></div>
+  </main>
+
+  <!-- Daha fazla -->
+  <main class="wrap" id="vMore" hidden>
+    <h1 class="ttl">Bugün</h1>
+    <p class="sub" id="moreSub"></p>
+    <div class="kpis" id="kpis"></div>
+    <div class="box" id="topBox"><h3>En çok satanlar</h3><div id="top"></div></div>
+    <div class="box" id="staffBox"><h3>Personel</h3><div id="staff"></div></div>
+    <button type="button" class="out" id="logout">Çıkış yap</button>
+  </main>
+
+  <nav class="tabbar" aria-label="Uygulama menüsü"><div class="in" id="tabs"></div></nav>
+</div>
+
+<script>
+/* =====================================================================
+   getmisafir · İşletme uygulaması (demo)
+   Demo: hesaplar ve veriler bu cihazda. Canlıda Firebase:
+   Authentication (giriş), Firestore (veri), Cloud Messaging (bildirim).
+   ===================================================================== */
+
+/* ---------- Hesaplar (demo) ---------- */
+var USERS = {
+  'lodos':        { pass:'1234', biz:'lodos', role:'sahip',  name:'İşletme sahibi' },
+  'garson.lodos': { pass:'1111', biz:'lodos', role:'garson', name:'Garson' }
+};
+
+/* ---------- İşletmeler (demo) ---------- */
+var BIZS = {
+  lodos: {
+    name:'Lodos', sub:'Restoran & Bar', kod:'lodos', menu:'../getmisafir-demo/', masa:12,
+    cats:[
+      { id:'meze', n:'Mezeler', items:[['haydari','Haydari',180],['humus','Humus',180],['muhammara','Muhammara',200],['levrekMarin','Levrek Marin',280]] },
+      { id:'ara', n:'Ara sıcaklar', items:[['kalamar','Kalamar Tava',380],['sigara','Sigara Böreği',220]] },
+      { id:'ana', n:'Ana yemekler', items:[['levrek','Izgara Levrek',690],['kofte','Izgara Köfte',520],['risotto','Mantarlı Risotto',480]] },
+      { id:'kokteyl', n:'Kokteyller', items:[['lodosKokteyl','Lodos',420],['mojito','Mojito',380],['aperol','Aperol Spritz',400]] },
+      { id:'sarap', n:'Şaraplar', items:[['beyaz','Beyaz Şarap (kadeh)',320],['kirmizi','Kırmızı Şarap (kadeh)',340],['rose','Roze Şarap (kadeh)',320]] },
+      { id:'raki', n:'Rakı & Bira', items:[['rakiDuble','Rakı (duble)',520],['bira','Fıçı Bira (50 cl)',260]] },
+      { id:'alkolsuz', n:'Alkolsüz', items:[['limonata','Ev Yapımı Limonata',160],['ayran','Ayran',70],['su','Su',40]] }
+    ]
+  }
+};
+var DIL = { tr:'Türkçe', en:'İngilizce', de:'Almanca', ru:'Rusça' };
+var ROLE = { sahip:'İşletme sahibi', garson:'Garson' };
+
+/* ---------- Yardımcılar ---------- */
+function el(t, c, x){ var e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; }
+function tl(n){ return Number(n).toLocaleString('tr-TR') + ' ₺'; }
+function ago(t){ var s = Math.round((Date.now() - t) / 1000); if (s < 45) return 'şimdi'; var m = Math.round(s / 60); if (m < 60) return m + ' dk önce'; return Math.floor(m / 60) + ' sa önce'; }
+function toast(t){ var o = document.querySelector('.toast'); if (o) o.remove(); var x = el('div', 'toast', t); x.setAttribute('role', 'status'); document.body.appendChild(x); setTimeout(function(){ x.remove(); }, 3000); }
+function getJ(k, d){ try { var v = JSON.parse(localStorage.getItem(k)); return v == null ? d : v; } catch(e) { return d; } }
+function setJ(k, v){ try { localStorage.setItem(k, JSON.stringify(v)); } catch(e) {} }
+
+/* ---------- Oturum ---------- */
+var me = null, B = null;
+function startSession(u){
+  var acc = USERS[u]; if (!acc) return false;
+  me = { user:u, role:acc.role, name:acc.name, biz:acc.biz }; B = BIZS[acc.biz];
+  setJ('gm_app_session', { user:u });
+  initBus(); known = null; view = 'orders'; render(); return true;
+}
+document.getElementById('lgForm').addEventListener('submit', function(e){
+  e.preventDefault();
+  var u = document.getElementById('lgUser').value.trim().toLowerCase(), p = document.getElementById('lgPass').value, er = document.getElementById('lgErr');
+  if (!USERS[u] || USERS[u].pass !== p) { er.textContent = 'Kullanıcı adı veya şifre hatalı.'; er.hidden = false; document.getElementById('lgPass').value = ''; return; }
+  er.hidden = true; document.getElementById('lgPass').value = ''; startSession(u);
+});
+document.getElementById('logout').addEventListener('click', function(){ try { localStorage.removeItem('gm_app_session'); } catch(e) {} me = null; B = null; render(); });
+
+/* ---------- Sipariş kanalı (menüyle aynı) ---------- */
+var KEY = null, bc = null;
+var Bus = {
+  all: function(){ return getJ(KEY, []); },
+  save: function(a){ setJ(KEY, a.slice(-80)); try { if (bc) bc.postMessage('x'); } catch(e) {} }
+};
+function initBus(){
+  KEY = 'gm_bus_' + B.kod;
+  try { if (bc) bc.close(); bc = new BroadcastChannel(KEY); bc.onmessage = function(){ if (me) { check(); renderMenuIfOpen(); } }; } catch(e) {}
+}
+window.addEventListener('storage', function(e){ if (!me) return; if (e.key === KEY) check(); if (e.key === 'gm_menu_' + B.kod) renderMenuIfOpen(); });
+
+/* ---------- Ses ---------- */
+var soundOn = false, actx = null, master = null;
+var MEL = { siparis:[784, 988, 1175], istek:[988, 740], hesap:[1047, 1319, 1047] };
+function chime(kind){
+  if (!soundOn || !actx) return;
+  try {
+    if (!master) { var comp = actx.createDynamicsCompressor(); master = actx.createGain(); master.gain.value = .9; master.connect(comp); comp.connect(actx.destination); }
+    var t0 = actx.currentTime + .02;
+    (MEL[kind] || MEL.siparis).forEach(function(f, n){
+      var t = t0 + n * .16;
+      [[1, 1], [2, .28], [3.01, .08]].forEach(function(pt){
+        var o = actx.createOscillator(), g = actx.createGain(), dur = 1.5 / pt[0] + .2;
+        o.frequency.value = f * pt[0]; g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(.26 * pt[1], t + .008); g.gain.exponentialRampToValueAtTime(.0001, t + dur);
+        o.connect(g); g.connect(master); o.start(t); o.stop(t + dur + .05);
+      });
+    });
+  } catch(e) {}
+}
+function kindOf(m){ return m.type === 'siparis' ? 'siparis' : (m.kind || 'istek'); }
+document.getElementById('soundBtn').addEventListener('click', function(){
+  soundOn = !soundOn; if (soundOn && !actx) { try { actx = new (window.AudioContext || window.webkitAudioContext)(); } catch(e) {} }
+  if (actx && actx.state === 'suspended') actx.resume();
+  if (soundOn) chime('siparis'); renderOrders();
+});
+setInterval(function(){
+  if (!me) return; var y = Bus.all().filter(function(m){ return m.status === 'yeni'; }); if (!y.length) return;
+  chime(kindOf(y[y.length - 1])); try { if (navigator.vibrate) navigator.vibrate([120, 60, 120]); } catch(e) {}
+}, 7000);
+
+/* ---------- Siparişler ---------- */
+var oTab = 'yeni', known = null, flash = {};
+function bucket(m){ if (m.status === 'yeni') return 'yeni'; if (m.type === 'siparis' && m.status === 'alindi') return 'alindi'; return 'bitti'; }
+function setStatus(id, st){ var a = Bus.all(); a.forEach(function(m){ if (m.id === id) { m.status = st; if (st === 'alindi' && !m.tAl) m.tAl = Date.now(); m.by = me.user; } }); Bus.save(a); renderOrders(); }
+function rejBtn(m){
+  var r = el('button', 'b3', 'Reddet'), armed = false, t = null; r.type = 'button';
+  r.addEventListener('click', function(){
+    if (!armed) { armed = true; r.textContent = 'Emin misiniz?'; r.classList.add('armed'); t = setTimeout(function(){ armed = false; r.textContent = 'Reddet'; r.classList.remove('armed'); }, 3000); return; }
+    clearTimeout(t); setStatus(m.id, 'red'); toast('Masa ' + m.masa + ': reddedildi');
+  });
+  return r;
+}
+function oCard(m){
+  var k = kindOf(m), c = el('article', 'card ' + (m.type === 'siparis' ? 'siparis' : k) + (bucket(m) === 'bitti' ? ' done' : '') + (flash[m.id] ? ' flash' : ''));
+  var h = el('div', 'ch'); h.appendChild(el('div', 'masa', 'Masa ' + m.masa));
+  var meta = el('div', 'meta'); meta.appendChild(el('span', 'type', m.type === 'siparis' ? 'Sipariş' : k === 'hesap' ? 'Hesap' : 'İstek'));
+  meta.appendChild(el('span', null, ago(m.t) + ' · ' + (DIL[m.lang] || m.lang))); h.appendChild(meta); c.appendChild(h);
+  if (m.status === 'red') c.appendChild(el('div', 'rejl', 'Reddedildi'));
+  if (m.type === 'siparis') {
+    m.items.forEach(function(it){ var r = el('div', 'it'); r.appendChild(el('span', null, it.q + ' × ' + it.tr)); r.appendChild(el('span', null, tl(it.sum))); c.appendChild(r); });
+    if (m.notes && m.notes.length) c.appendChild(el('div', 'note', 'Not: ' + m.notes.join(', ')));
+    var t = el('div', 'tot'); t.appendChild(el('span', null, 'Toplam')); t.appendChild(el('b', null, tl(m.total))); c.appendChild(t);
+  } else c.appendChild(el('p', 'req', m.text));
+  var act = el('div', 'act');
+  if (m.status === 'yeni') {
+    var b = el('button', 'b1', m.type === 'siparis' ? 'Aldım' : 'Geliyorum'); b.type = 'button'; b.addEventListener('click', function(){ setStatus(m.id, 'alindi'); }); act.appendChild(b);
+    act.appendChild(rejBtn(m));
+  }
+  else if (m.type === 'siparis' && m.status === 'alindi') { var s = el('button', 'b2', 'Servis edildi'); s.type = 'button'; s.addEventListener('click', function(){ setStatus(m.id, 'servis'); }); act.appendChild(s); }
+  if (act.childNodes.length) c.appendChild(act);
+  return c;
+}
+function renderOrders(){
+  if (!me) return;
+  var A = Bus.all(), cnt = { yeni:0, alindi:0, bitti:0 }; A.forEach(function(m){ cnt[bucket(m)]++; });
+  Object.keys(cnt).forEach(function(k){ var n = document.getElementById('n-' + k); n.textContent = cnt[k]; n.classList.toggle('hot', k === 'yeni' && cnt[k] > 0); });
+  var sb = document.getElementById('soundBtn'); sb.classList.toggle('on', soundOn); sb.classList.toggle('warn', !soundOn && cnt.yeni > 0); sb.setAttribute('aria-pressed', soundOn ? 'true' : 'false');
+  document.getElementById('soundTxt').textContent = soundOn ? 'Sesli bildirim açık' : (cnt.yeni ? 'Bekleyen var · sesi açın' : 'Sesli bildirimi aç');
+  document.title = (cnt.yeni ? '(' + cnt.yeni + ') ' : '') + B.name + ' · getmisafir';
+  renderTabs(cnt.yeni);
+  if (view !== 'orders') return;
+  var box = document.getElementById('oList'); box.textContent = '';
+  var rows = A.filter(function(m){ return bucket(m) === oTab; }).sort(function(a, b){ return oTab === 'yeni' ? a.t - b.t : b.t - a.t; });
+  if (!rows.length) { box.appendChild(el('div', 'empty', oTab === 'yeni' ? 'Bekleyen sipariş yok. Müşteri menüden gönderdiğinde burada belirir.' : 'Burada henüz bir şey yok.')); return; }
+  rows.forEach(function(m){ box.appendChild(oCard(m)); });
+}
+function check(){
+  if (!me) return;
+  var A = Bus.all(), fresh = [];
+  if (known) A.forEach(function(m){ if (!known[m.id] && m.status === 'yeni') fresh.push(m); });
+  known = {}; A.forEach(function(m){ known[m.id] = 1; });
+  if (fresh.length) {
+    fresh.forEach(function(m){ flash[m.id] = 1; setTimeout(function(){ delete flash[m.id]; }, 3200); });
+    var f = fresh[fresh.length - 1]; chime(kindOf(f)); try { if (navigator.vibrate) navigator.vibrate([180, 80, 180]); } catch(e) {}
+    toast('Masa ' + f.masa + ': ' + (f.type === 'siparis' ? 'yeni sipariş' : f.text));
+    oTab = 'yeni'; selOTab();
+  }
+  renderOrders();
+}
+function selOTab(){ document.querySelectorAll('.seg button').forEach(function(b){ b.setAttribute('aria-selected', b.dataset.o === oTab ? 'true' : 'false'); }); }
+document.querySelectorAll('.seg button').forEach(function(b){ b.addEventListener('click', function(){ oTab = b.dataset.o; selOTab(); renderOrders(); }); });
+document.getElementById('demoBtn').addEventListener('click', function(){
+  var all = []; B.cats.forEach(function(c){ c.items.forEach(function(i){ all.push(i); }); });
+  var n = 2 + Math.floor(Math.random() * 2), used = {}, items = [], total = 0;
+  while (items.length < n) { var p = all[Math.floor(Math.random() * all.length)]; if (used[p[0]]) continue; used[p[0]] = 1; var q = 1 + Math.floor(Math.random() * 2), pr = priceOf(p); items.push({ tr:p[1], q:q, sum:q * pr }); total += q * pr; }
+  var a = Bus.all(); a.push({ id:'d' + Date.now().toString(36), type:'siparis', masa:String(1 + Math.floor(Math.random() * B.masa)), lang:['en','de','ru','tr'][Math.floor(Math.random() * 4)], t:Date.now(), status:'yeni', items:items, total:total, notes:[] });
+  Bus.save(a); check();
+});
+
+/* ---------- Menü düzenleme ---------- */
+function ovKey(){ return 'gm_menu_' + B.kod; }
+function ov(){ var o = getJ(ovKey(), {}); o.price = o.price || {}; o.off = o.off || {}; return o; }
+function saveOv(o){ setJ(ovKey(), o); try { if (bc) bc.postMessage('menu'); } catch(e) {} }
+function priceOf(it){ var o = ov(); return o.price[it[0]] != null ? o.price[it[0]] : it[2]; }
+var editId = null;
+var ICO = {
+  pen:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></svg>',
+  check:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>',
+  x:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>'
+};
+function renderMenu(){
+  var o = ov(), box = document.getElementById('mList'); box.textContent = '';
+  var canEdit = me.role === 'sahip';
+  B.cats.forEach(function(c){
+    var offN = c.items.filter(function(i){ return o.off[i[0]]; }).length;
+    var hd = el('div', 'mcat'); hd.appendChild(el('h3', null, c.n)); hd.appendChild(el('small', null, c.items.length + ' ürün' + (offN ? ' · ' + offN + ' tükendi' : ''))); box.appendChild(hd);
+    c.items.forEach(function(it){
+      var off = !!o.off[it[0]], r = el('div', 'mrow' + (off ? ' off' : ''));
+      var nm = el('div', 'nm'); nm.appendChild(el('b', null, it[1]));
+      var st = el('small', off ? 'so' : null, off ? 'Tükendi' : (o.price[it[0]] != null && o.price[it[0]] !== it[2] ? 'Fiyat güncellendi' : 'Satışta')); nm.appendChild(st); r.appendChild(nm);
+      if (canEdit && editId === it[0]) {
+        var inp = el('input', 'price-in'); inp.type = 'number'; inp.inputMode = 'numeric'; inp.min = '0'; inp.step = '5'; inp.value = priceOf(it); inp.setAttribute('aria-label', it[1] + ' yeni fiyatı (₺)');
+        var save = function(){ var v = Math.round(Number(inp.value)); if (!(v > 0)) { toast('Geçerli bir fiyat girin'); inp.focus(); return; } var o2 = ov(); if (v === it[2]) delete o2.price[it[0]]; else o2.price[it[0]] = v; saveOv(o2); editId = null; toast(it[1] + ': ' + tl(v)); renderMenu(); };
+        inp.addEventListener('keydown', function(e){ if (e.key === 'Enter') save(); if (e.key === 'Escape') { editId = null; renderMenu(); } });
+        var ok = el('button', 'ib ok'); ok.type = 'button'; ok.setAttribute('aria-label', 'Fiyatı kaydet'); ok.innerHTML = ICO.check; ok.addEventListener('click', save);
+        var no = el('button', 'ib'); no.type = 'button'; no.setAttribute('aria-label', 'Vazgeç'); no.innerHTML = ICO.x; no.addEventListener('click', function(){ editId = null; renderMenu(); });
+        r.appendChild(inp); r.appendChild(ok); r.appendChild(no);
+        setTimeout(function(){ inp.focus(); inp.select(); }, 0);
+      } else {
+        if (canEdit) { var ed = el('button', 'ib'); ed.type = 'button'; ed.setAttribute('aria-label', it[1] + ' fiyatını değiştir'); ed.innerHTML = ICO.pen; ed.addEventListener('click', function(){ editId = it[0]; renderMenu(); }); r.appendChild(ed); }
+        r.appendChild(el('span', 'pr', tl(priceOf(it))));
+      }
+      var w = el('div'), sw = el('button', 'sw'); sw.type = 'button'; sw.setAttribute('role', 'switch'); sw.setAttribute('aria-checked', off ? 'false' : 'true'); sw.setAttribute('aria-label', it[1] + ' satışta');
+      sw.addEventListener('click', function(){ var o2 = ov(); if (o2.off[it[0]]) delete o2.off[it[0]]; else o2.off[it[0]] = true; saveOv(o2); toast(it[1] + (o2.off[it[0]] ? ': tükendi' : ': tekrar satışta')); renderMenu(); });
+      w.appendChild(sw); w.appendChild(el('div', 'sw-l', off ? 'Kapalı' : 'Açık')); r.appendChild(w);
+      box.appendChild(r);
+    });
+  });
+}
+function renderMenuIfOpen(){ if (me && view === 'menu') renderMenu(); }
+
+/* ---------- Masalar ---------- */
+function baseUrl(){ return new URL(B.menu, location.href).href; }
+function tableCount(){ return getJ('gm_tables_' + B.kod, B.masa); }
+function renderTables(){
+  var n = tableCount(), canEdit = me.role === 'sahip';
+  document.getElementById('tStep').hidden = !canEdit; document.getElementById('tCount').textContent = n;
+  var g = document.getElementById('tGrid'); g.textContent = '';
+  for (var i = 1; i <= n; i++) (function(i){
+    var url = baseUrl() + '?masa=' + i, c = el('div', 'tcard');
+    c.appendChild(el('b', null, 'Masa ' + i)); c.appendChild(el('code', null, url.replace(/^https?:\/\//, '')));
+    var row = el('div', 'row'), a = el('a', null, 'Aç'); a.href = url; a.target = '_blank'; a.rel = 'noopener';
+    var cp = el('button', null, 'Kopyala'); cp.type = 'button';
+    cp.addEventListener('click', function(){ try { navigator.clipboard.writeText(url).then(function(){ toast('Masa ' + i + ' linki kopyalandı'); }, function(){}); } catch(e) {} });
+    row.appendChild(a); row.appendChild(cp); c.appendChild(row); g.appendChild(c);
+  })(i);
+}
+document.getElementById('tMinus').addEventListener('click', function(){ setJ('gm_tables_' + B.kod, Math.max(1, tableCount() - 1)); renderTables(); });
+document.getElementById('tPlus').addEventListener('click', function(){ setJ('gm_tables_' + B.kod, Math.min(99, tableCount() + 1)); renderTables(); });
+
+/* ---------- Daha fazla: bugün ---------- */
+function renderMore(){
+  var d0 = new Date(); d0.setHours(0, 0, 0, 0);
+  var A = Bus.all().filter(function(m){ return m.t >= d0.getTime(); }), O = A.filter(function(m){ return m.type === 'siparis'; });
+  var ciro = O.reduce(function(s, m){ return s + m.total; }, 0), R = A.filter(function(m){ return m.tAl; });
+  var avg = R.length ? Math.round(R.reduce(function(s, m){ return s + (m.tAl - m.t); }, 0) / R.length / 60000) : null;
+  document.getElementById('moreSub').textContent = B.name + ' · ' + new Date().toLocaleDateString('tr-TR', { day:'numeric', month:'long', weekday:'long' });
+  var k = document.getElementById('kpis'); k.textContent = '';
+  var show = me.role === 'sahip';
+  [['Sipariş', O.length], ['Ciro', show ? tl(ciro) : '–'], ['İstek', A.length - O.length], ['Ort. yanıt', avg == null ? '–' : (avg < 1 ? '<1 dk' : avg + ' dk')]].forEach(function(x){ var d = el('div', 'kpi'); d.appendChild(el('span', null, x[0])); d.appendChild(el('b', null, String(x[1]))); k.appendChild(d); });
+  var cnt = {}; O.forEach(function(m){ m.items.forEach(function(i){ cnt[i.tr] = (cnt[i.tr] || 0) + i.q; }); });
+  var top = Object.keys(cnt).sort(function(a, b){ return cnt[b] - cnt[a]; }).slice(0, 5), tb = document.getElementById('top'); tb.textContent = '';
+  if (!top.length) tb.appendChild(el('div', 'li', 'Bugün henüz sipariş yok.'));
+  top.forEach(function(x){ var r = el('div', 'li'); r.appendChild(el('span', null, x)); r.appendChild(el('span', null, cnt[x] + ' adet')); tb.appendChild(r); });
+  document.getElementById('topBox').hidden = !show;
+  var sf = document.getElementById('staff'); sf.textContent = '';
+  Object.keys(USERS).filter(function(u){ return USERS[u].biz === me.biz; }).forEach(function(u){ var r = el('div', 'li'); r.appendChild(el('span', null, USERS[u].name)); r.appendChild(el('span', null, u + (u === me.user ? ' · siz' : ''))); sf.appendChild(r); });
+  document.getElementById('staffBox').hidden = !show;
+}
+
+/* ---------- Gezinme ---------- */
+var view = 'orders';
+var TABS = [
+  { id:'orders', l:'Siparişler', ic:'<path d="M5 4h14v16l-3-2-2 2-2-2-2 2-2-2-3 2z"/><path d="M9 9h6M9 13h6"/>' },
+  { id:'menu', l:'Menü', only:'sahip', ic:'<path d="M4 5h11a3 3 0 0 1 3 3v12H7a3 3 0 0 1-3-3z"/><path d="M18 8h2v12"/><path d="M8 10h6M8 14h4"/>' },
+  { id:'tables', l:'Masalar', ic:'<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><path d="M14 14h3v3h-3zM20 14v.01M14 20h.01M17 20h4v-3"/>' },
+  { id:'more', l:'Bugün', ic:'<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>' }
+];
+function renderTabs(newN){
+  var box = document.getElementById('tabs'); box.textContent = '';
+  var T = TABS.filter(function(t){ return !t.only || t.only === me.role; });
+  box.style.gridTemplateColumns = 'repeat(' + T.length + ', minmax(0, 1fr))';
+  T.forEach(function(t){
+    var b = el('button'); b.type = 'button'; if (view === t.id) b.setAttribute('aria-current', 'page');
+    b.innerHTML = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + t.ic + '</svg>';
+    b.appendChild(el('span', null, t.l));
+    if (t.id === 'orders' && newN) b.appendChild(el('span', 'dot', String(newN)));
+    b.addEventListener('click', function(){ view = t.id; render(); window.scrollTo(0, 0); });
+    box.appendChild(b);
+  });
+}
+function render(){
+  if (!me) { var s = getJ('gm_app_session', null); if (s && USERS[s.user]) { startSession(s.user); return; } }
+  document.getElementById('login').hidden = !!me; document.getElementById('app').hidden = !me;
+  if (!me) { document.title = 'getmisafir · İşletme girişi'; return; }
+  document.getElementById('bizAv').textContent = B.name.charAt(0);
+  document.getElementById('bizName').textContent = B.name + ' · ' + B.sub;
+  document.getElementById('bizRole').textContent = ROLE[me.role] + ' · ' + me.user;
+  if (view === 'menu' && me.role !== 'sahip') view = 'orders';
+  ['orders','menu','tables','more'].forEach(function(v){ document.getElementById('v' + v.charAt(0).toUpperCase() + v.slice(1)).hidden = v !== view; });
+  if (view === 'menu') renderMenu();
+  if (view === 'tables') renderTables();
+  if (view === 'more') renderMore();
+  renderOrders();
+}
+setInterval(function(){ if (me && view === 'orders') renderOrders(); }, 30000);
+render();
+if (me) check();
+/* Kurulabilir uygulama (APK / ana ekrana ekle) */
+if ('serviceWorker' in navigator) { window.addEventListener('load', function(){ navigator.serviceWorker.register('sw.js').catch(function(){}); }); }
+/* Açılış tanıtımı: 3 saniye */
+setTimeout(function(){ var sp = document.getElementById('splash'); sp.classList.add('out'); setTimeout(function(){ sp.remove(); }, 500); }, 3000);
+</script>
+</body>
+</html>
