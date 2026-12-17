@@ -1,6 +1,6 @@
 /* getmisafir işletme uygulaması · arka plan dosyası (service worker)
    Uygulamanın kurulabilmesi ve internet kısa süre kesildiğinde açılabilmesi için. */
-var CACHE = 'getmisafir-app-v2';
+var CACHE = 'getmisafir-app-v3';
 var FILES = ['./', 'index.html', 'manifest.json', 'icon-192.png', 'icon-512.png', 'icon-maskable-512.png', 'apple-touch-icon.png'];
 
 self.addEventListener('install', function(e){

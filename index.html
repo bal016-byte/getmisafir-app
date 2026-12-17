@@ -177,7 +177,7 @@
     <p class="err" id="lgErr" role="alert" hidden></p>
     <button type="submit" class="btn">Giriş yap</button>
   </form>
-  <p class="hint">Demo hesaplar:<br>İşletme sahibi: <b>lodos</b> · şifre <b>1234</b><br>Garson: <b>garson.lodos</b> · şifre <b>1111</b></p>
+  <p class="hint">Hesabınızı getmisafir ekibi oluşturur.<br>Şifrenizi unuttuysanız bize yazın.</p>
 </section>
 
 <!-- ============ UYGULAMA ============ -->
@@ -232,6 +232,9 @@
   <nav class="tabbar" aria-label="Uygulama menüsü"><div class="in" id="tabs"></div></nav>
 </div>
 
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <script>
 /* =====================================================================
    getmisafir · İşletme uygulaması (demo)
@@ -239,11 +242,15 @@
    Authentication (giriş), Firestore (veri), Cloud Messaging (bildirim).
    ===================================================================== */
 
-/* ---------- Hesaplar (demo) ---------- */
-var USERS = {
-  'lodos':        { pass:'1234', biz:'lodos', role:'sahip',  name:'İşletme sahibi' },
-  'garson.lodos': { pass:'1111', biz:'lodos', role:'garson', name:'Garson' }
-};
+/* ---------- Canlı bağlantı (Firebase) ---------- */
+var FB = { db:null, auth:null };
+try {
+  var fbApp = firebase.apps.length ? firebase.app() : firebase.initializeApp({ apiKey:"AIzaSyDcBVSYMLw4qn2kSUYUlmfpwI8Sb0pDEVs", authDomain:"getmisafir-a5a93.firebaseapp.com", projectId:"getmisafir-a5a93", storageBucket:"getmisafir-a5a93.firebasestorage.app", messagingSenderId:"732552714340", appId:"1:732552714340:web:1a9bf4ea56cd2ed76ee771" });
+  FB.db = firebase.firestore(fbApp); FB.auth = firebase.auth(fbApp);
+} catch(e) {}
+var MAIL = '@getmisafir.app';
+function bizOf(u){ var p = u.split('.'); return p[p.length - 1]; }
+var STAFF = {};
 
 /* ---------- İşletmeler (demo) ---------- */
 var BIZS = {
@@ -272,27 +279,62 @@ function getJ(k, d){ try { var v = JSON.parse(localStorage.getItem(k)); return v
 function setJ(k, v){ try { localStorage.setItem(k, JSON.stringify(v)); } catch(e) {} }
 
 /* ---------- Oturum ---------- */
-var me = null, B = null;
+var me = null, B = null, starting = false;
+function loginErr(t){ var er = document.getElementById('lgErr'); er.textContent = t; er.hidden = false; }
 function startSession(u){
-  var acc = USERS[u]; if (!acc) return false;
-  me = { user:u, role:acc.role, name:acc.name, biz:acc.biz }; B = BIZS[acc.biz];
-  setJ('gm_app_session', { user:u });
-  initBus(); known = null; view = 'orders'; render(); return true;
+  if (starting) return; starting = true;
+  var biz = bizOf(u);
+  FB.db.collection('businesses').doc(biz).get().then(function(d){
+    starting = false;
+    var staff = d.exists ? (d.data().staff || {}) : {}, role = staff[u];
+    if (!role || !BIZS[biz]) { loginErr('Bu hesap bir işletmeye bağlı değil.'); FB.auth.signOut(); return; }
+    STAFF = staff; me = { user:u, role:role, name:ROLE[role] || role, biz:biz }; B = BIZS[biz];
+    initBus(); liveStart(); known = null; view = 'orders'; render();
+  }).catch(function(){ starting = false; loginErr('İşletme bilgisi alınamadı. İnternet bağlantınızı kontrol edin.'); FB.auth.signOut(); });
 }
 document.getElementById('lgForm').addEventListener('submit', function(e){
   e.preventDefault();
-  var u = document.getElementById('lgUser').value.trim().toLowerCase(), p = document.getElementById('lgPass').value, er = document.getElementById('lgErr');
-  if (!USERS[u] || USERS[u].pass !== p) { er.textContent = 'Kullanıcı adı veya şifre hatalı.'; er.hidden = false; document.getElementById('lgPass').value = ''; return; }
-  er.hidden = true; document.getElementById('lgPass').value = ''; startSession(u);
+  var u = document.getElementById('lgUser').value.trim().toLowerCase(), p = document.getElementById('lgPass').value, btn = e.target.querySelector('button[type=submit]');
+  document.getElementById('lgErr').hidden = true;
+  if (!FB.auth) { loginErr('Bağlantı kurulamadı. İnternet bağlantınızı kontrol edin.'); return; }
+  if (btn) btn.disabled = true;
+  FB.auth.signInWithEmailAndPassword(u + MAIL, p).then(function(){ document.getElementById('lgPass').value = ''; })
+    .catch(function(err){ loginErr(err && (err.code === 'auth/network-request-failed') ? 'İnternet bağlantısı yok.' : 'Kullanıcı adı veya şifre hatalı.'); document.getElementById('lgPass').value = ''; })
+    .then(function(){ if (btn) btn.disabled = false; });
 });
-document.getElementById('logout').addEventListener('click', function(){ try { localStorage.removeItem('gm_app_session'); } catch(e) {} me = null; B = null; render(); });
+if (FB.auth) FB.auth.onAuthStateChanged(function(user){
+  if (user && !me) startSession(user.email.split('@')[0]);
+  if (!user && me) { liveStop(); me = null; B = null; render(); }
+});
+document.getElementById('logout').addEventListener('click', function(){ liveStop(); me = null; B = null; render(); if (FB.auth) FB.auth.signOut(); });
 
 /* ---------- Sipariş kanalı (menüyle aynı) ---------- */
 var KEY = null, bc = null;
+var prevSt = {}, unsubs = [];
+function bizRef(){ return FB.db.collection('businesses').doc(B.kod); }
 var Bus = {
   all: function(){ return getJ(KEY, []); },
-  save: function(a){ setJ(KEY, a.slice(-80)); try { if (bc) bc.postMessage('x'); } catch(e) {} }
+  save: function(a){
+    a = a.slice(-80); setJ(KEY, a);
+    if (!FB.db || !B) return;
+    var col = bizRef().collection('orders');
+    a.forEach(function(m){
+      if (!(m.id in prevSt)) { prevSt[m.id] = m.status; col.doc(m.id).set(m).catch(function(){ toast('Kaydedilemedi, bağlantıyı kontrol edin.'); }); }
+      else if (prevSt[m.id] !== m.status) { prevSt[m.id] = m.status; var u = { status:m.status }; if (m.tAl) u.tAl = m.tAl; col.doc(m.id).update(u).catch(function(){ toast('Kaydedilemedi, bağlantıyı kontrol edin.'); }); }
+    });
+  }
 };
+function liveStop(){ unsubs.forEach(function(f){ try { f(); } catch(e) {} }); unsubs = []; prevSt = {}; }
+function liveStart(){
+  liveStop(); setJ(KEY, []); if (!FB.db) return;
+  var since = Date.now() - 36 * 3600 * 1000;
+  unsubs.push(bizRef().collection('orders').where('t', '>=', since).orderBy('t').onSnapshot(function(qs){
+    var arr = []; prevSt = {};
+    qs.forEach(function(d){ var x = d.data(); x.id = d.id; arr.push(x); prevSt[x.id] = x.status; });
+    setJ(KEY, arr.slice(-80)); if (!me) return; check(); renderMenuIfOpen(); if (view === 'more') renderMore();
+  }, function(){ toast('Canlı bağlantı kesildi. Sayfayı yenileyin.'); }));
+  unsubs.push(bizRef().collection('public').doc('menu').onSnapshot(function(d){ setJ(ovKey(), d.exists ? d.data() : {}); if (me) renderMenuIfOpen(); }, function(){}));
+}
 function initBus(){
   KEY = 'gm_bus_' + B.kod;
   try { if (bc) bc.close(); bc = new BroadcastChannel(KEY); bc.onmessage = function(){ if (me) { check(); renderMenuIfOpen(); } }; } catch(e) {}
@@ -400,7 +442,7 @@ document.getElementById('demoBtn').addEventListener('click', function(){
 /* ---------- Menü düzenleme ---------- */
 function ovKey(){ return 'gm_menu_' + B.kod; }
 function ov(){ var o = getJ(ovKey(), {}); o.price = o.price || {}; o.off = o.off || {}; return o; }
-function saveOv(o){ setJ(ovKey(), o); try { if (bc) bc.postMessage('menu'); } catch(e) {} }
+function saveOv(o){ setJ(ovKey(), o); try { if (bc) bc.postMessage('menu'); } catch(e) {} if (FB.db && B) bizRef().collection('public').doc('menu').set(o).catch(function(){ toast('Menü kaydedilemedi.'); }); }
 function priceOf(it){ var o = ov(); return o.price[it[0]] != null ? o.price[it[0]] : it[2]; }
 var editId = null;
 var ICO = {
@@ -474,7 +516,7 @@ function renderMore(){
   top.forEach(function(x){ var r = el('div', 'li'); r.appendChild(el('span', null, x)); r.appendChild(el('span', null, cnt[x] + ' adet')); tb.appendChild(r); });
   document.getElementById('topBox').hidden = !show;
   var sf = document.getElementById('staff'); sf.textContent = '';
-  Object.keys(USERS).filter(function(u){ return USERS[u].biz === me.biz; }).forEach(function(u){ var r = el('div', 'li'); r.appendChild(el('span', null, USERS[u].name)); r.appendChild(el('span', null, u + (u === me.user ? ' · siz' : ''))); sf.appendChild(r); });
+  Object.keys(STAFF).forEach(function(u){ var r = el('div', 'li'); r.appendChild(el('span', null, ROLE[STAFF[u]] || STAFF[u])); r.appendChild(el('span', null, u + (u === me.user ? ' · siz' : ''))); sf.appendChild(r); });
   document.getElementById('staffBox').hidden = !show;
 }
 
@@ -500,7 +542,6 @@ function renderTabs(newN){
   });
 }
 function render(){
-  if (!me) { var s = getJ('gm_app_session', null); if (s && USERS[s.user]) { startSession(s.user); return; } }
   document.getElementById('login').hidden = !!me; document.getElementById('app').hidden = !me;
   if (!me) { document.title = 'getmisafir · İşletme girişi'; return; }
   document.getElementById('bizAv').textContent = B.name.charAt(0);
