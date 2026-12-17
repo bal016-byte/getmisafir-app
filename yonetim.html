@@ -1,0 +1,434 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#14120F">
+<title>getmisafir · Yönetim paneli</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap">
+<style>
+  :root{--bg:#14120F;--card:#1E1B17;--card2:#26221C;--line:#36312A;--text:#F5EFE3;--muted:#B8B0A2;--soft:#958E81;--gold:#F2B705;--green:#8BC48A;--orange:#F0A35E;--red:#FF8A7A;--blue:#8AB4F8}
+  *{box-sizing:border-box}
+  html,body{margin:0;background:var(--bg);color:var(--text);font-family:Poppins,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+  button,input,select,textarea{font:inherit;color:inherit}
+  main{max-width:720px;margin:0 auto;padding:18px 16px 110px}
+  .top{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:6px 0 14px}
+  .wm{font-size:22px;font-weight:700;letter-spacing:-.6px}.wm span{font-weight:400;color:#B9B0A2}
+  .wm small{display:block;font-size:11px;font-weight:500;letter-spacing:2px;color:var(--gold);text-transform:uppercase}
+  h1{font-size:24px;margin:6px 0 14px;letter-spacing:-.5px}
+  h2{font-size:15px;margin:0 0 12px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;margin-bottom:12px}
+  label{display:block;font-size:12.5px;color:var(--muted);margin:12px 0 5px}
+  input,select,textarea{width:100%;background:#120F0C;border:1px solid var(--line);border-radius:11px;font-size:15px;padding:10px 12px;min-height:46px}
+  textarea{min-height:70px;resize:vertical}
+  input:focus,select:focus,textarea:focus,button:focus-visible{outline:2px solid var(--gold);outline-offset:1px}
+  .btn{border:0;border-radius:12px;min-height:46px;padding:0 16px;font-weight:600;font-size:14.5px;cursor:pointer;background:var(--card2);border:1px solid var(--line)}
+  .btn.gold{background:var(--gold);color:#14120F;border-color:var(--gold)}
+  .btn.ghost{background:transparent}
+  .btn.red{background:transparent;color:var(--red);border-color:#4A2E2A}
+  .btn.full{width:100%}
+  .btn:disabled{opacity:.5}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .kpis{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-bottom:12px}
+  .kpi{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px}
+  .kpi span{display:block;font-size:12px;color:var(--muted)}
+  .kpi b{display:block;font-size:24px;margin-top:2px;letter-spacing:-.5px}
+  .kpi.g b{color:var(--gold)}
+  .chip{display:inline-flex;align-items:center;gap:5px;font-size:11.5px;font-weight:600;border-radius:999px;padding:3px 10px;white-space:nowrap}
+  .chip.aktif{background:rgba(139,196,138,.15);color:var(--green)}
+  .chip.deneme{background:rgba(138,180,248,.15);color:var(--blue)}
+  .chip.bitiyor{background:rgba(240,163,94,.16);color:var(--orange)}
+  .chip.doldu{background:rgba(255,138,122,.15);color:var(--red)}
+  .chip.demo,.chip.yok{background:rgba(245,239,227,.08);color:var(--muted)}
+  .biz{display:block;width:100%;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:10px;cursor:pointer}
+  .biz:hover{border-color:rgba(242,183,5,.45)}
+  .biz .r1{display:flex;justify-content:space-between;align-items:center;gap:8px}
+  .biz b{font-size:16px}
+  .biz .r2{display:flex;justify-content:space-between;gap:8px;margin-top:6px;font-size:12.5px;color:var(--muted)}
+  .filters{display:flex;gap:6px;overflow-x:auto;margin-bottom:12px;padding-bottom:2px}
+  .filters button{border:1px solid var(--line);background:transparent;border-radius:999px;padding:7px 13px;font-size:13px;color:var(--muted);white-space:nowrap;cursor:pointer;min-height:36px}
+  .filters button[aria-pressed=true]{background:var(--gold);color:#14120F;border-color:var(--gold);font-weight:600}
+  .li{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line);font-size:14px}
+  .li:last-child{border-bottom:0}
+  .li small{display:block;color:var(--soft);font-size:12px}
+  .mute{color:var(--muted);font-size:13px;line-height:1.5}
+  .msg{font-size:13.5px;margin-top:10px;white-space:pre-line;line-height:1.5}
+  .ok{color:var(--green)}.err{color:var(--red)}
+  .tabs{position:fixed;left:0;right:0;bottom:0;background:rgba(20,18,15,.96);backdrop-filter:blur(10px);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(3,1fr);padding:6px 8px max(8px,env(safe-area-inset-bottom));z-index:10}
+  .tabs button{background:none;border:0;color:var(--soft);display:flex;flex-direction:column;align-items:center;gap:3px;font-size:11.5px;padding:6px 0;cursor:pointer;min-height:50px}
+  .tabs button[aria-current=page]{color:var(--gold)}
+  .back{background:none;border:0;color:var(--muted);font-size:14px;padding:6px 0;cursor:pointer;display:inline-flex;align-items:center;gap:6px;min-height:40px}
+  .head{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+  .big{font-size:13px;color:var(--muted);margin-top:4px}
+  .ext{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}
+  .sheet{position:fixed;inset:0;background:rgba(0,0,0,.6);display:flex;align-items:flex-end;justify-content:center;z-index:30}
+  .sheet>div{background:var(--card);border:1px solid var(--line);border-radius:20px 20px 0 0;padding:20px 18px max(20px,env(safe-area-inset-bottom));width:100%;max-width:560px}
+  .prow{display:grid;grid-template-columns:1.2fr 1fr 1fr;gap:8px;align-items:end;margin-top:6px}
+  .prow label{margin-top:6px}
+  .srow{display:grid;grid-template-columns:1.3fr 1fr .9fr;gap:8px;align-items:end}
+  .srow label{margin-top:8px}
+  .chk{display:flex;align-items:center;gap:10px;margin-top:14px;font-size:14px;color:var(--text)}
+  .chk input{width:22px;height:22px;min-height:0}
+  [hidden]{display:none!important}
+</style>
+</head>
+<body>
+<main>
+  <div class="top">
+    <div class="wm"><small>Yönetim paneli</small><span>get</span>misafir</div>
+    <button class="btn ghost" id="outBtn" type="button" hidden>Çıkış</button>
+  </div>
+
+  <!-- Giriş -->
+  <section id="vLogin">
+    <div class="card">
+      <h2>Yönetici girişi</h2>
+      <form id="lg">
+        <label for="em">E-posta</label><input id="em" type="email" value="admin@getmisafir.app" autocomplete="username">
+        <label for="pw">Şifre</label><input id="pw" type="password" autocomplete="current-password">
+        <button class="btn gold full" type="submit" style="margin-top:14px">Giriş yap</button>
+        <p class="msg err" id="lgMsg" role="alert" hidden></p>
+      </form>
+    </div>
+  </section>
+
+  <!-- Özet -->
+  <section id="vOzet" hidden>
+    <h1>Özet</h1>
+    <div class="kpis" id="kpis"></div>
+    <div class="card"><h2>Yakında bitecekler</h2><div id="soon"></div></div>
+    <div class="card"><h2>Son ödemeler</h2><div id="lastPay"><p class="mute">İşletmeye girince ödeme geçmişi görünür.</p></div></div>
+  </section>
+
+  <!-- İşletmeler -->
+  <section id="vList" hidden>
+    <div class="head"><h1>İşletmeler</h1><button class="btn gold" id="newBtn" type="button" style="margin-top:4px">+ Yeni</button></div>
+    <div class="filters" id="filters" role="group" aria-label="Duruma göre süz"></div>
+    <div id="list"></div>
+  </section>
+
+  <!-- İşletme detayı -->
+  <section id="vBiz" hidden>
+    <button class="back" id="backBtn" type="button">← İşletmeler</button>
+    <div class="card">
+      <div class="head"><div><h1 id="bName" style="margin:0"></h1><div class="big" id="bSub"></div></div><span id="bChip"></span></div>
+      <div class="li" style="margin-top:8px"><span>Bitiş tarihi</span><b id="bEnd"></b></div>
+      <div class="li"><span>Paket</span><b id="bPlan"></b></div>
+      <div class="ext">
+        <button class="btn gold" type="button" data-ext="1">+1 ay</button>
+        <button class="btn gold" type="button" data-ext="3">+3 ay</button>
+        <button class="btn gold" type="button" data-ext="12">+1 yıl</button>
+      </div>
+      <p class="mute" style="margin-top:10px">Ödeme gelince süreyi buradan uzatın. Süre, bugünden ya da mevcut bitiş tarihinden (hangisi sonraysa) itibaren eklenir.</p>
+    </div>
+
+    <form class="card" id="bForm">
+      <h2>Bilgiler</h2>
+      <label for="fName">İşletme adı</label><input id="fName" required>
+      <label for="fPlan">Paket</label><select id="fPlan"></select>
+      <div class="grid2">
+        <div><label for="fYet">Yetkili</label><input id="fYet"></div>
+        <div><label for="fTel">Telefon</label><input id="fTel" inputmode="tel"></div>
+      </div>
+      <label for="fSehir">Şehir / ilçe</label><input id="fSehir">
+      <label for="fNot">Not</label><textarea id="fNot"></textarea>
+      <label class="chk"><input type="checkbox" id="fDemo"> Demo işletme (süre sınırı yok)</label>
+      <button class="btn gold full" type="submit" style="margin-top:14px">Bilgileri kaydet</button>
+      <p class="msg" id="bMsg" role="status"></p>
+    </form>
+
+    <div class="card">
+      <h2>Personel</h2>
+      <div id="staffList"></div>
+      <form id="sForm">
+        <div class="srow">
+          <div><label for="sU">Kullanıcı adı</label><input id="sU" autocapitalize="off" spellcheck="false" placeholder="garson2.kod"></div>
+          <div><label for="sP">Şifre</label><input id="sP" type="text" minlength="6" placeholder="en az 6"></div>
+          <div><label for="sR">Rol</label><select id="sR"><option value="garson">Garson</option><option value="sahip">Sahip</option></select></div>
+        </div>
+        <button class="btn full" type="submit" style="margin-top:10px">+ Personel ekle</button>
+        <p class="msg" id="sMsg" role="status"></p>
+      </form>
+    </div>
+
+    <div class="card"><h2>Ödeme geçmişi</h2><div id="payList"></div></div>
+  </section>
+
+  <!-- Yeni işletme -->
+  <section id="vNew" hidden>
+    <button class="back" id="newBack" type="button">← İşletmeler</button>
+    <h1>Yeni işletme</h1>
+    <form class="card" id="nForm">
+      <label for="nKod">İşletme kodu</label>
+      <input id="nKod" required pattern="[a-z0-9]{2,30}" autocapitalize="off" spellcheck="false" placeholder="ornek: tantuni33">
+      <p class="mute">Küçük harf ve rakam, boşluksuz. Personel kullanıcı adları bu kodla biter.</p>
+      <label for="nName">İşletme adı</label><input id="nName" required>
+      <label for="nPlan">Paket</label><select id="nPlan"></select>
+      <div class="grid2">
+        <div><label for="nYet">Yetkili</label><input id="nYet"></div>
+        <div><label for="nTel">Telefon</label><input id="nTel" inputmode="tel"></div>
+      </div>
+      <label for="nSehir">Şehir / ilçe</label><input id="nSehir">
+      <label for="nTrial">Ücretsiz deneme</label>
+      <select id="nTrial"><option value="14">14 gün</option><option value="7">7 gün</option><option value="30">30 gün</option><option value="0">Deneme yok</option></select>
+      <label for="nPw">İşletme sahibinin şifresi</label><input id="nPw" type="text" minlength="6" placeholder="en az 6 karakter">
+      <p class="mute">Sahip hesabının kullanıcı adı işletme kodunun kendisi olur. Garsonları işletmeyi açtıktan sonra ekleyebilirsiniz.</p>
+      <button class="btn gold full" type="submit" style="margin-top:14px">İşletmeyi aç</button>
+      <p class="msg" id="nMsg" role="status"></p>
+    </form>
+  </section>
+
+  <!-- Paketler -->
+  <section id="vPlans" hidden>
+    <h1>Paketler</h1>
+    <form class="card" id="pForm">
+      <p class="mute" style="margin-top:0">Fiyatları TL olarak girin. Boş bırakılan fiyat "belirlenmedi" görünür. Özetteki aylık gelir bu fiyatlarla hesaplanır.</p>
+      <div id="pRows"></div>
+      <button class="btn gold full" type="submit" style="margin-top:14px">Paketleri kaydet</button>
+      <p class="msg" id="pMsg" role="status"></p>
+    </form>
+  </section>
+</main>
+
+<nav class="tabs" id="tabs" hidden aria-label="Bölümler">
+  <button type="button" data-v="vOzet"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M5 20V11M11 20V5M17 20v-7M3 20h18"/></svg>Özet</button>
+  <button type="button" data-v="vList"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 21h18M5 21V8l7-5 7 5v13M9 21v-6h6v6"/></svg>İşletmeler</button>
+  <button type="button" data-v="vPlans"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12 12 20 4 12V4h8z"/><circle cx="8.5" cy="8.5" r="1.5"/></svg>Paketler</button>
+</nav>
+
+<div class="sheet" id="sheet" hidden role="dialog" aria-modal="true" aria-labelledby="shT">
+  <div>
+    <h2 id="shT">Süre uzat</h2>
+    <p class="mute" id="shSub"></p>
+    <label for="shAmt">Alınan ödeme (TL)</label><input id="shAmt" inputmode="decimal" placeholder="örn. 1500">
+    <label for="shYol">Ödeme yolu</label>
+    <select id="shYol"><option>Havale / EFT</option><option>Nakit</option><option>Kart</option><option>Ücretsiz uzatma</option></select>
+    <div class="grid2" style="margin-top:16px"><button class="btn" type="button" id="shNo">Vazgeç</button><button class="btn gold" type="button" id="shYes">Uzat</button></div>
+  </div>
+</div>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script>
+var CFG = { apiKey:"AIzaSyDcBVSYMLw4qn2kSUYUlmfpwI8Sb0pDEVs", authDomain:"getmisafir-a5a93.firebaseapp.com", projectId:"getmisafir-a5a93", storageBucket:"getmisafir-a5a93.firebasestorage.app", messagingSenderId:"732552714340", appId:"1:732552714340:web:1a9bf4ea56cd2ed76ee771" };
+var MAIL = '@getmisafir.app', DAY = 864e5;
+var app = firebase.initializeApp(CFG), auth = firebase.auth(app), db = firebase.firestore(app);
+var app2 = firebase.initializeApp(CFG, 'olusturucu'), auth2 = firebase.auth(app2);
+auth2.setPersistence(firebase.auth.Auth.Persistence.NONE);
+
+var DEF_PLANS = [{ id:'menu', ad:'Menü', aylik:null, yillik:null }, { id:'siparis', ad:'Sipariş', aylik:null, yillik:null }, { id:'otel', ad:'Otel', aylik:null, yillik:null }];
+var PLANS = DEF_PLANS.slice(), BIZ = {}, cur = null, filter = 'hepsi', unsub = [], payUnsub = null, extMonths = 0;
+
+function $(id){ return document.getElementById(id); }
+function el(t, c, x){ var e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; }
+function tl(n){ return n == null || n === '' ? 'belirlenmedi' : Number(n).toLocaleString('tr-TR') + ' ₺'; }
+function dt(t){ return t ? new Date(t).toLocaleDateString('tr-TR', { day:'numeric', month:'long', year:'numeric' }) : '–'; }
+function planOf(id){ for (var i = 0; i < PLANS.length; i++) if (PLANS[i].id === id) return PLANS[i]; return null; }
+function addMonths(t, n){ var d = new Date(t), day = d.getDate(); d.setMonth(d.getMonth() + n); if (d.getDate() < day) d.setDate(0); return d.getTime(); }
+function endOf(b){ return Math.max(b.paidUntil || 0, b.trialUntil || 0) || null; }
+function stateOf(b){
+  if (b.demo) return { k:'demo', t:'Demo' };
+  var end = endOf(b), now = Date.now();
+  if (!end) return { k:'yok', t:'Süre yok' };
+  if (end < now) return { k:'doldu', t:'Süresi doldu' };
+  var left = Math.ceil((end - now) / DAY);
+  if (left <= 7) return { k:'bitiyor', t:left + ' gün kaldı' };
+  if ((b.paidUntil || 0) < now) return { k:'deneme', t:'Deneme · ' + left + ' gün' };
+  return { k:'aktif', t:'Aktif' };
+}
+function chip(b){ var s = stateOf(b); return el('span', 'chip ' + s.k, s.t); }
+function fillPlans(sel, v){ sel.textContent = ''; PLANS.forEach(function(p){ var o = el('option', null, p.ad + (p.aylik ? ' · ' + tl(p.aylik) + '/ay' : '')); o.value = p.id; sel.appendChild(o); }); if (v) sel.value = v; }
+
+/* ---------- Giriş ---------- */
+$('lg').onsubmit = function(e){
+  e.preventDefault(); $('lgMsg').hidden = true;
+  auth.signInWithEmailAndPassword($('em').value.trim(), $('pw').value).catch(function(){ $('lgMsg').textContent = 'E-posta veya şifre hatalı.'; $('lgMsg').hidden = false; });
+};
+$('outBtn').onclick = function(){ auth.signOut(); };
+auth.onAuthStateChanged(function(u){
+  unsub.forEach(function(f){ f(); }); unsub = [];
+  $('vLogin').hidden = !!u; $('tabs').hidden = !u; $('outBtn').hidden = !u;
+  if (!u) { ['vOzet','vList','vBiz','vNew','vPlans'].forEach(function(v){ $(v).hidden = true; }); $('pw').value = ''; return; }
+  unsub.push(db.collection('config').doc('plans').onSnapshot(function(d){ PLANS = d.exists && d.data().list ? d.data().list : DEF_PLANS.slice(); renderAll(); }, function(){}));
+  unsub.push(db.collection('businesses').onSnapshot(function(qs){ BIZ = {}; qs.forEach(function(d){ BIZ[d.id] = d.data(); }); renderAll(); },
+    function(e){ $('list').textContent = ''; $('list').appendChild(el('p', 'msg err', 'İşletmeler okunamadı: ' + (e.code || '') + '\nGüvenlik kurallarının güncel olduğundan emin olun.')); }));
+  show('vOzet');
+});
+
+/* ---------- Gezinme ---------- */
+function show(v){
+  ['vOzet','vList','vBiz','vNew','vPlans'].forEach(function(x){ $(x).hidden = x !== v; });
+  var tabV = v === 'vBiz' || v === 'vNew' ? 'vList' : v;
+  [].forEach.call(document.querySelectorAll('#tabs button'), function(b){ if (b.dataset.v === tabV) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
+  window.scrollTo(0, 0); renderAll();
+}
+[].forEach.call(document.querySelectorAll('#tabs button'), function(b){ b.onclick = function(){ show(b.dataset.v); }; });
+$('backBtn').onclick = function(){ cur = null; if (payUnsub) payUnsub(); show('vList'); };
+$('newBack').onclick = function(){ show('vList'); };
+$('newBtn').onclick = function(){ $('nForm').reset(); $('nMsg').textContent = ''; fillPlans($('nPlan'), 'siparis'); show('vNew'); };
+
+function renderAll(){
+  if (!$('vOzet').hidden) renderOzet();
+  if (!$('vList').hidden) renderList();
+  if (!$('vBiz').hidden && cur) renderBiz();
+  if (!$('vPlans').hidden) renderPlans();
+}
+
+/* ---------- Özet ---------- */
+function renderOzet(){
+  var ids = Object.keys(BIZ), c = { aktif:0, deneme:0, bitiyor:0, doldu:0 }, gelir = 0;
+  ids.forEach(function(id){ var b = BIZ[id], s = stateOf(b).k; if (c[s] != null) c[s]++;
+    if ((b.paidUntil || 0) > Date.now() && !b.demo) { var p = planOf(b.plan); if (p && p.aylik) gelir += Number(p.aylik); } });
+  var k = $('kpis'); k.textContent = '';
+  [['Toplam işletme', ids.filter(function(i){ return !BIZ[i].demo; }).length], ['Aktif (ödemeli)', c.aktif + c.bitiyor], ['Denemede', c.deneme], ['Süresi dolan', c.doldu]].forEach(function(x){ var d = el('div', 'kpi'); d.appendChild(el('span', null, x[0])); d.appendChild(el('b', null, String(x[1]))); k.appendChild(d); });
+  var g = el('div', 'kpi g'); g.style.gridColumn = 'span 2'; g.appendChild(el('span', null, 'Aylık abonelik geliri (tahmini)')); g.appendChild(el('b', null, gelir ? tl(gelir) : '–')); k.appendChild(g);
+  var s = $('soon'); s.textContent = '';
+  var soon = ids.filter(function(id){ var x = stateOf(BIZ[id]).k; return x === 'bitiyor' || x === 'doldu'; }).sort(function(a, b){ return endOf(BIZ[a]) - endOf(BIZ[b]); });
+  if (!soon.length) s.appendChild(el('p', 'mute', 'Şu an süresi bitmek üzere olan işletme yok.'));
+  soon.forEach(function(id){ var r = el('button', 'biz'); r.type = 'button'; var r1 = el('div', 'r1'); r1.appendChild(el('b', null, BIZ[id].name || id)); r1.appendChild(chip(BIZ[id])); r.appendChild(r1); var r2 = el('div', 'r2'); r2.appendChild(el('span', null, 'Bitiş: ' + dt(endOf(BIZ[id])))); r2.appendChild(el('span', null, (BIZ[id].contact || {}).tel || '')); r.appendChild(r2); r.onclick = function(){ openBiz(id); }; s.appendChild(r); });
+  var lp = $('lastPay'); lp.textContent = '';
+  var pays = []; ids.forEach(function(id){ if (BIZ[id].lastPay) pays.push({ id:id, p:BIZ[id].lastPay }); });
+  pays.sort(function(a, b){ return b.p.t - a.p.t; });
+  if (!pays.length) lp.appendChild(el('p', 'mute', 'Henüz ödeme girilmedi.'));
+  pays.slice(0, 6).forEach(function(x){ var r = el('div', 'li'); var a = el('div'); a.appendChild(el('span', null, BIZ[x.id].name || x.id)); a.appendChild(el('small', null, dt(x.p.t) + ' · ' + x.p.ay + ' ay · ' + x.p.yol)); r.appendChild(a); r.appendChild(el('b', null, x.p.tutar != null ? tl(x.p.tutar) : '–')); lp.appendChild(r); });
+}
+
+/* ---------- Liste ---------- */
+var FILT = [['hepsi','Hepsi'],['aktif','Aktif'],['deneme','Denemede'],['bitiyor','Bitiyor'],['doldu','Süresi dolan'],['demo','Demo']];
+function renderList(){
+  var f = $('filters'); f.textContent = '';
+  FILT.forEach(function(x){ var b = el('button', null, x[1]); b.type = 'button'; b.setAttribute('aria-pressed', filter === x[0]); b.onclick = function(){ filter = x[0]; renderList(); }; f.appendChild(b); });
+  var L = $('list'); L.textContent = '';
+  var ids = Object.keys(BIZ).filter(function(id){ return filter === 'hepsi' || stateOf(BIZ[id]).k === filter; }).sort(function(a, b){ return (BIZ[a].name || a).localeCompare(BIZ[b].name || b, 'tr'); });
+  if (!ids.length) L.appendChild(el('p', 'mute', filter === 'hepsi' ? 'Henüz işletme yok. "+ Yeni" ile ekleyin.' : 'Bu durumda işletme yok.'));
+  ids.forEach(function(id){
+    var b = BIZ[id], p = planOf(b.plan), r = el('button', 'biz'); r.type = 'button';
+    var r1 = el('div', 'r1'); r1.appendChild(el('b', null, b.name || id)); r1.appendChild(chip(b)); r.appendChild(r1);
+    var r2 = el('div', 'r2'); r2.appendChild(el('span', null, (p ? p.ad : 'Paket yok') + ' · ' + id)); r2.appendChild(el('span', null, b.demo ? '' : 'Bitiş: ' + dt(endOf(b)))); r.appendChild(r2);
+    r.onclick = function(){ openBiz(id); }; L.appendChild(r);
+  });
+}
+
+/* ---------- İşletme detayı ---------- */
+function openBiz(id){
+  cur = id; $('bMsg').textContent = ''; $('sMsg').textContent = ''; $('sForm').reset();
+  var b = BIZ[id] || {}, c = b.contact || {};
+  $('fName').value = b.name || ''; fillPlans($('fPlan'), b.plan || 'siparis'); $('fYet').value = c.yetkili || ''; $('fTel').value = c.tel || ''; $('fSehir').value = c.sehir || ''; $('fNot').value = b.note || ''; $('fDemo').checked = !!b.demo;
+  $('sU').placeholder = 'garson2.' + id;
+  if (payUnsub) payUnsub();
+  payUnsub = db.collection('businesses').doc(id).collection('payments').orderBy('t').onSnapshot(function(qs){
+    var L = $('payList'); L.textContent = ''; var a = []; qs.forEach(function(d){ a.push(d.data()); }); a.reverse();
+    if (!a.length) L.appendChild(el('p', 'mute', 'Henüz ödeme yok.'));
+    a.forEach(function(p){ var r = el('div', 'li'); var x = el('div'); x.appendChild(el('span', null, dt(p.t))); x.appendChild(el('small', null, '+' + p.ay + ' ay · ' + p.yol + ' · yeni bitiş ' + dt(p.yeniBitis))); r.appendChild(x); r.appendChild(el('b', null, p.tutar != null ? tl(p.tutar) : '–')); L.appendChild(r); });
+  }, function(){});
+  show('vBiz');
+}
+function renderBiz(){
+  var b = BIZ[cur]; if (!b) return; var p = planOf(b.plan);
+  $('bName').textContent = b.name || cur; $('bSub').textContent = 'Kod: ' + cur + ((b.contact || {}).sehir ? ' · ' + b.contact.sehir : '');
+  var ch = $('bChip'); ch.textContent = ''; ch.appendChild(chip(b));
+  $('bEnd').textContent = b.demo ? 'Süre sınırı yok' : dt(endOf(b));
+  $('bPlan').textContent = p ? p.ad + ' · ' + tl(p.aylik) + '/ay' : 'Seçilmedi';
+  var sl = $('staffList'); sl.textContent = ''; var st = b.staff || {};
+  Object.keys(st).sort().forEach(function(u){
+    var r = el('div', 'li'); var x = el('div'); x.appendChild(el('span', null, u)); x.appendChild(el('small', null, st[u] === 'sahip' ? 'İşletme sahibi' : 'Garson')); r.appendChild(x);
+    var del = el('button', 'btn red', 'Çıkar'); del.type = 'button'; del.style.minHeight = '38px';
+    del.onclick = function(){
+      var owners = Object.keys(st).filter(function(k){ return st[k] === 'sahip'; });
+      if (st[u] === 'sahip' && owners.length < 2) { $('sMsg').className = 'msg err'; $('sMsg').textContent = 'İşletmenin en az bir sahibi olmalı.'; return; }
+      if (!confirm(u + ' bu işletmeden çıkarılsın mı? Uygulamaya artık giremez.')) return;
+      var n = {}; Object.keys(st).forEach(function(k){ if (k !== u) n[k] = st[k]; });
+      db.collection('businesses').doc(cur).update({ staff:n }).then(function(){ $('sMsg').className = 'msg ok'; $('sMsg').textContent = '✓ ' + u + ' çıkarıldı.'; });
+    };
+    r.appendChild(del); sl.appendChild(r);
+  });
+}
+$('bForm').onsubmit = function(e){
+  e.preventDefault();
+  db.collection('businesses').doc(cur).update({ name:$('fName').value.trim(), plan:$('fPlan').value, demo:$('fDemo').checked, note:$('fNot').value.trim(),
+    contact:{ yetkili:$('fYet').value.trim(), tel:$('fTel').value.trim(), sehir:$('fSehir').value.trim() }, updated:Date.now() })
+    .then(function(){ $('bMsg').className = 'msg ok'; $('bMsg').textContent = '✓ Kaydedildi.'; })
+    .catch(function(err){ $('bMsg').className = 'msg err'; $('bMsg').textContent = 'Kaydedilemedi: ' + (err.code || err.message); });
+};
+$('sForm').onsubmit = function(e){
+  e.preventDefault();
+  var u = $('sU').value.trim().toLowerCase(), pw = $('sP').value, role = $('sR').value, out = $('sMsg');
+  if (!/^[a-z0-9.]+$/.test(u) || u.split('.').pop() !== cur) { out.className = 'msg err'; out.textContent = 'Kullanıcı adı "' + cur + '" ile bitmeli. Örnek: ayse.' + cur; return; }
+  if (pw.length < 6) { out.className = 'msg err'; out.textContent = 'Şifre en az 6 karakter olmalı.'; return; }
+  var st = Object.assign({}, (BIZ[cur] || {}).staff || {}); st[u] = role;
+  out.className = 'msg'; out.textContent = 'Ekleniyor…';
+  db.collection('businesses').doc(cur).update({ staff:st }).then(function(){
+    return auth2.createUserWithEmailAndPassword(u + MAIL, pw).then(function(){ auth2.signOut(); return '✓ ' + u + ' eklendi ve hesabı açıldı.'; })
+      .catch(function(err){ return err.code === 'auth/email-already-in-use' ? '✓ ' + u + ' eklendi. Hesap zaten vardı, şifresi değişmedi.' : '! ' + u + ' listeye eklendi ama hesap açılamadı: ' + err.code; });
+  }).then(function(t){ out.className = 'msg ok'; out.textContent = t; $('sForm').reset(); })
+    .catch(function(err){ out.className = 'msg err'; out.textContent = 'Eklenemedi: ' + (err.code || err.message); });
+};
+
+/* ---------- Süre uzatma ---------- */
+[].forEach.call(document.querySelectorAll('[data-ext]'), function(b){ b.onclick = function(){
+  var biz = BIZ[cur]; if (!biz) return; extMonths = +b.dataset.ext; var p = planOf(biz.plan);
+  var base = Math.max(Date.now(), biz.paidUntil || 0), until = addMonths(base, extMonths);
+  $('shT').textContent = (extMonths === 12 ? '1 yıl' : extMonths + ' ay') + ' uzat';
+  $('shSub').textContent = (biz.name || cur) + ' · yeni bitiş: ' + dt(until);
+  var price = p ? (extMonths === 12 ? (p.yillik || (p.aylik ? p.aylik * 12 : null)) : (p.aylik ? p.aylik * extMonths : null)) : null;
+  $('shAmt').value = price != null ? price : ''; $('shYol').selectedIndex = 0;
+  $('sheet').hidden = false; $('shAmt').focus();
+}; });
+$('shNo').onclick = function(){ $('sheet').hidden = true; };
+$('shYes').onclick = function(){
+  var biz = BIZ[cur]; if (!biz) return; var btn = $('shYes'); btn.disabled = true;
+  var base = Math.max(Date.now(), biz.paidUntil || 0), until = addMonths(base, extMonths);
+  var amt = $('shAmt').value.replace(',', '.').trim(), pay = { t:Date.now(), ay:extMonths, tutar:amt === '' ? null : Number(amt), yol:$('shYol').value, plan:biz.plan || null, yeniBitis:until };
+  var ref = db.collection('businesses').doc(cur), pid = Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+  ref.collection('payments').doc(pid).set(pay)
+    .then(function(){ return ref.update({ paidUntil:until, lastPay:pay, updated:Date.now() }); })
+    .then(function(){ $('sheet').hidden = true; })
+    .catch(function(err){ alert('Uzatılamadı: ' + (err.code || err.message)); })
+    .then(function(){ btn.disabled = false; });
+};
+
+/* ---------- Yeni işletme ---------- */
+$('nForm').onsubmit = function(e){
+  e.preventDefault();
+  var kod = $('nKod').value.trim().toLowerCase(), pw = $('nPw').value, out = $('nMsg');
+  if (!/^[a-z0-9]{2,30}$/.test(kod)) { out.className = 'msg err'; out.textContent = 'İşletme kodu sadece küçük harf ve rakam olmalı.'; return; }
+  if (BIZ[kod]) { out.className = 'msg err'; out.textContent = 'Bu kodla bir işletme zaten var.'; return; }
+  if (pw.length < 6) { out.className = 'msg err'; out.textContent = 'Şifre en az 6 karakter olmalı.'; return; }
+  var days = +$('nTrial').value, now = Date.now(), staff = {}; staff[kod] = 'sahip';
+  var ref = db.collection('businesses').doc(kod);
+  out.className = 'msg'; out.textContent = 'Açılıyor…';
+  ref.set({ name:$('nName').value.trim(), plan:$('nPlan').value, staff:staff, demo:false, note:'',
+      contact:{ yetkili:$('nYet').value.trim(), tel:$('nTel').value.trim(), sehir:$('nSehir').value.trim() },
+      trialUntil: days ? now + days * DAY : null, paidUntil:null, created:now, updated:now })
+    .then(function(){ return ref.collection('public').doc('menu').set({ price:{}, off:{} }); })
+    .then(function(){ return auth2.createUserWithEmailAndPassword(kod + MAIL, pw).then(function(){ auth2.signOut(); }).catch(function(err){ if (err.code !== 'auth/email-already-in-use') throw err; }); })
+    .then(function(){ out.className = 'msg ok'; out.textContent = '✓ İşletme açıldı. Sahip girişi: ' + kod; setTimeout(function(){ openBiz(kod); }, 700); })
+    .catch(function(err){ out.className = 'msg err'; out.textContent = 'Açılamadı: ' + (err.code || err.message); });
+};
+
+/* ---------- Paketler ---------- */
+function renderPlans(){
+  if (document.activeElement && $('pRows').contains(document.activeElement)) return;
+  var R = $('pRows'); R.textContent = '';
+  PLANS.forEach(function(p, i){
+    var d = el('div', 'prow');
+    d.innerHTML = '<div><label>Paket adı</label><input class="pa"></div><div><label>Aylık (TL)</label><input class="pm" inputmode="decimal"></div><div><label>Yıllık (TL)</label><input class="py" inputmode="decimal"></div>';
+    d.querySelector('.pa').value = p.ad; d.querySelector('.pm').value = p.aylik != null ? p.aylik : ''; d.querySelector('.py').value = p.yillik != null ? p.yillik : '';
+    d.querySelector('.pa').setAttribute('aria-label', 'Paket ' + (i + 1) + ' adı'); R.appendChild(d);
+  });
+}
+$('pForm').onsubmit = function(e){
+  e.preventDefault();
+  var rows = document.querySelectorAll('#pRows .prow'), list = [];
+  [].forEach.call(rows, function(r, i){ var num = function(v){ v = v.replace(',', '.').trim(); return v === '' ? null : Number(v); };
+    list.push({ id:PLANS[i].id, ad:r.querySelector('.pa').value.trim() || PLANS[i].ad, aylik:num(r.querySelector('.pm').value), yillik:num(r.querySelector('.py').value) }); });
+  db.collection('config').doc('plans').set({ list:list, updated:Date.now() })
+    .then(function(){ $('pMsg').className = 'msg ok'; $('pMsg').textContent = '✓ Paketler kaydedildi.'; })
+    .catch(function(err){ $('pMsg').className = 'msg err'; $('pMsg').textContent = 'Kaydedilemedi: ' + (err.code || err.message); });
+};
+setInterval(renderAll, 60000);
+</script>
+</body>
+</html>
