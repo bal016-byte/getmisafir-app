@@ -27,6 +27,8 @@
   .btn.gold{background:#14120F;color:#F2B705;border-color:#14120F}
   .btn.ghost{background:transparent}
   .btn.red{background:transparent;color:var(--red);border-color:#E9B9AE}
+  .btn.red:not(:disabled){background:#B4321F;color:#fff;border-color:#B4321F}
+  .card.danger{border-color:#F2CFC6}.card.danger h2{color:var(--red)}
   .btn.full{width:100%}
   .btn:disabled{opacity:.5}
   .grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
@@ -40,6 +42,7 @@
   .chip.deneme{background:#E1E8FB;color:var(--blue)}
   .chip.bitiyor{background:#FCEFC4;color:#6A4A00}
   .chip.doldu{background:#14120F;color:#F2B705}
+  .chip.askida{background:#FBE3DD;color:var(--red)}.chip.iptal{background:#E2DCD0;color:#3A362F;text-decoration:line-through}
   .chip.demo,.chip.yok{background:#EDE4D1;color:var(--muted)}
   .biz{display:block;width:100%;text-align:left;background:var(--card);border:1px solid #fff;box-shadow:0 6px 18px rgba(70,52,10,.06);border-radius:18px;padding:14px 16px;margin-bottom:10px;cursor:pointer}
   .biz:hover{border-color:#F2B705}
@@ -137,6 +140,7 @@
   <section id="vList" hidden>
     <div class="head"><h1>İşletmeler</h1><button class="btn gold" id="newBtn" type="button" style="margin-top:4px">+ Yeni</button></div>
     <div class="filters" id="filters" role="group" aria-label="Duruma göre süz"></div>
+    <p class="msg ok" id="listMsg" role="status" hidden></p>
     <div id="list"></div>
   </section>
 
@@ -152,6 +156,11 @@
         <button class="btn gold" type="button" data-ext="3">+3 ay</button>
         <button class="btn gold" type="button" data-ext="12">+1 yıl</button>
       </div>
+      <h2 style="margin:18px 0 8px">Durum</h2>
+      <div class="filters" id="stBtns" role="group" aria-label="İşletme durumu" style="margin-bottom:6px">
+        <button type="button" data-st="aktif">Aktif</button><button type="button" data-st="askida">Askıya al</button><button type="button" data-st="iptal">İptal et</button>
+      </div>
+      <p class="mute" id="stNote" style="margin:0"></p>
       <p class="mute" style="margin-top:10px">Ödeme gelince süreyi buradan uzatın. Süre, bugünden ya da mevcut bitiş tarihinden (hangisi sonraysa) itibaren eklenir.</p>
     </div>
 
@@ -185,6 +194,15 @@
     </div>
 
     <div class="card"><h2>Ödeme geçmişi</h2><div id="payList"></div></div>
+
+    <div class="card danger">
+      <h2>İşletmeyi sil</h2>
+      <p class="mute" style="margin:0">İşletme kaydı, siparişleri, menü ayarları, ödeme geçmişi, masa ve hesap kayıtları <b>kalıcı olarak</b> silinir. Geri alınamaz.</p>
+      <label for="dKod">Onaylamak için işletme kodunu yazın: <b id="dHint"></b></label>
+      <input id="dKod" autocapitalize="off" autocomplete="off" spellcheck="false">
+      <button class="btn red full" id="dBtn" type="button" style="margin-top:12px" disabled>İşletmeyi kalıcı olarak sil</button>
+      <p class="msg" id="dMsg" role="status"></p>
+    </div>
   </section>
 
   <!-- Yeni işletme -->
@@ -259,12 +277,16 @@ function tl(n){ return n == null || n === '' ? 'belirlenmedi' : Number(n).toLoca
 function dt(t){ return t ? new Date(t).toLocaleDateString('tr-TR', { day:'numeric', month:'long', year:'numeric' }) : '–'; }
 function planOf(id){ for (var i = 0; i < PLANS.length; i++) if (PLANS[i].id === id) return PLANS[i]; return null; }
 function addMonths(t, n){ var d = new Date(t), day = d.getDate(); d.setMonth(d.getMonth() + n); if (d.getDate() < day) d.setDate(0); return d.getTime(); }
+var GRACE = 3 * DAY;
 function endOf(b){ return Math.max(b.paidUntil || 0, b.trialUntil || 0) || null; }
 function stateOf(b){
   if (b.demo) return { k:'demo', t:'Demo' };
+  if (b.status === 'askida') return { k:'askida', t:'Askıda' };
+  if (b.status === 'iptal') return { k:'iptal', t:'İptal' };
   var end = endOf(b), now = Date.now();
   if (!end) return { k:'yok', t:'Süre yok' };
-  if (end < now) return { k:'doldu', t:'Süresi doldu' };
+  if (end + GRACE < now) return { k:'doldu', t:'Kilitli · süresi doldu' };
+  if (end < now) return { k:'doldu', t:'Süresi doldu · ' + Math.ceil((end + GRACE - now) / DAY) + ' gün sonra kilit' };
   var left = Math.ceil((end - now) / DAY);
   if (left <= 7) return { k:'bitiyor', t:left + ' gün kaldı' };
   if ((b.paidUntil || 0) < now) return { k:'deneme', t:'Deneme · ' + left + ' gün' };
@@ -298,6 +320,42 @@ function show(v){
 }
 [].forEach.call(document.querySelectorAll('#tabs button'), function(b){ b.onclick = function(){ show(b.dataset.v); }; });
 $('backBtn').onclick = function(){ cur = null; if (payUnsub) payUnsub(); show('vList'); };
+
+/* ---------- Durum: aktif / askıda / iptal ---------- */
+var ST_TXT = { aktif:'İşletme normal çalışır. Süre biterse 3 gün sonra uygulama kendiliğinden kilitlenir.', askida:'Askıda: işletme uygulaması kilitli, misafir sipariş gönderemez. Veriler silinmez; "Aktif" ile hemen geri açılır.', iptal:'İptal: işletme uygulaması kilitli, misafir sipariş gönderemez. Veriler durur; tamamen silmek için aşağıdaki "İşletmeyi sil" bölümünü kullanın.' };
+function renderStatus(){
+  var b = BIZ[cur] || {}, st = b.status || 'aktif';
+  [].forEach.call(document.querySelectorAll('#stBtns button'), function(x){ x.setAttribute('aria-pressed', x.dataset.st === st); });
+  $('stNote').textContent = b.demo ? 'Demo işletme hiçbir zaman kilitlenmez.' : ST_TXT[st];
+}
+[].forEach.call(document.querySelectorAll('#stBtns button'), function(x){ x.onclick = function(){
+  var id = cur, b = BIZ[id] || {}, st = x.dataset.st; if (!id || (b.status || 'aktif') === st) return;
+  var q = { aktif:(b.name || id) + ' yeniden aktif edilsin mi?', askida:(b.name || id) + ' askıya alınsın mı?\nUygulaması kilitlenir, misafir sipariş veremez.', iptal:(b.name || id) + ' iptal edilsin mi?\nUygulaması kilitlenir, misafir sipariş veremez.' }[st];
+  if (!confirm(q)) return;
+  db.collection('businesses').doc(id).update({ status:st, statusAt:Date.now(), updated:Date.now() })
+    .catch(function(e){ alert('Kaydedilemedi: ' + (e.code || 'bağlantı hatası')); });
+}; });
+
+/* ---------- İşletme silme ---------- */
+$('dKod').oninput = function(){ $('dBtn').disabled = $('dKod').value.trim().toLowerCase() !== cur; };
+$('dBtn').onclick = function(){
+  var id = cur, b = BIZ[id] || {}; if (!id || $('dKod').value.trim().toLowerCase() !== id) return;
+  if (!confirm((b.name || id) + ' ve tüm kayıtları kalıcı olarak silinecek. Emin misiniz?')) return;
+  var btn = $('dBtn'), m = $('dMsg'); btn.disabled = true; $('dKod').disabled = true; m.className = 'msg'; m.textContent = 'Siliniyor…';
+  if (payUnsub) { payUnsub(); payUnsub = null; }
+  var ref = db.collection('businesses').doc(id), say = 0;
+  var subs = ['orders', 'public', 'payments', 'tables', 'closures'];
+  subs.reduce(function(p, n){ return p.then(function(){ return ref.collection(n).get().then(function(qs){
+    var ds = []; qs.forEach(function(d){ ds.push(d.ref); }); say += ds.length;
+    return Promise.all(ds.map(function(r){ return r.delete(); }));
+  }); }); }, Promise.resolve())
+    .then(function(){ return ref.delete(); })
+    .then(function(){
+      cur = null; $('dKod').disabled = false; show('vList');
+      var lm = $('listMsg'); lm.hidden = false; lm.textContent = '✓ ' + (b.name || id) + ' silindi (' + say + ' kayıtla birlikte).\nPersonelin giriş hesapları Firebase konsolunda kalır ama hiçbir veriye erişemez. İsterseniz Authentication bölümünden silebilirsiniz.';
+    })
+    .catch(function(e){ $('dKod').disabled = false; btn.disabled = false; m.className = 'msg err'; m.textContent = 'Silinemedi: ' + (e && e.code || 'bağlantı hatası') + '\nGüvenlik kurallarının güncel olduğundan emin olun. Bir kısmı silinmiş olabilir; tekrar deneyebilirsiniz.'; });
+};
 $('newBack').onclick = function(){ show('vList'); };
 $('hPlans').onclick = function(){ show('vPlans'); };
 $('hNew').onclick = function(){ $('newBtn').click(); };
@@ -314,7 +372,7 @@ function renderAll(){
 function renderOzet(){
   var ids = Object.keys(BIZ), c = { aktif:0, deneme:0, bitiyor:0, doldu:0 }, gelir = 0;
   ids.forEach(function(id){ var b = BIZ[id], s = stateOf(b).k; if (c[s] != null) c[s]++;
-    if ((b.paidUntil || 0) > Date.now() && !b.demo) { var p = planOf(b.plan); if (p && p.aylik) gelir += Number(p.aylik); } });
+    if ((b.paidUntil || 0) > Date.now() && !b.demo && !b.status || (b.status === 'aktif' && (b.paidUntil || 0) > Date.now() && !b.demo)) { var p = planOf(b.plan); if (p && p.aylik) gelir += Number(p.aylik); } });
   var k = $('kpis'); k.textContent = '';
   [['Toplam işletme', ids.filter(function(i){ return !BIZ[i].demo; }).length], ['Aktif (ödemeli)', c.aktif + c.bitiyor], ['Denemede', c.deneme], ['Süresi dolan', c.doldu]].forEach(function(x){ var d = el('div', 'kpi'); d.appendChild(el('span', null, x[0])); d.appendChild(el('b', null, String(x[1]))); k.appendChild(d); });
   var g = el('div', 'kpi g'); g.appendChild(el('span', null, 'Aylık gelir (tahmini)')); g.appendChild(el('b', null, gelir ? tl(gelir) : '–')); k.appendChild(g);
@@ -333,7 +391,7 @@ function renderOzet(){
 }
 
 /* ---------- Liste ---------- */
-var FILT = [['hepsi','Hepsi'],['aktif','Aktif'],['deneme','Denemede'],['bitiyor','Bitiyor'],['doldu','Süresi dolan'],['demo','Demo']];
+var FILT = [['hepsi','Hepsi'],['aktif','Aktif'],['deneme','Denemede'],['bitiyor','Bitiyor'],['doldu','Süresi dolan'],['askida','Askıda'],['iptal','İptal'],['demo','Demo']];
 function renderList(){
   var f = $('filters'); f.textContent = '';
   FILT.forEach(function(x){ var b = el('button', null, x[1]); b.type = 'button'; b.setAttribute('aria-pressed', filter === x[0]); b.onclick = function(){ filter = x[0]; renderList(); }; f.appendChild(b); });
@@ -350,10 +408,12 @@ function renderList(){
 
 /* ---------- İşletme detayı ---------- */
 function openBiz(id){
+  $('listMsg').hidden = true;
   cur = id; $('bMsg').textContent = ''; $('sMsg').textContent = ''; $('sForm').reset();
   var b = BIZ[id] || {}, c = b.contact || {};
   $('fName').value = b.name || ''; fillPlans($('fPlan'), b.plan || 'siparis'); $('fYet').value = c.yetkili || ''; $('fTel').value = c.tel || ''; $('fSehir').value = c.sehir || ''; $('fNot').value = b.note || ''; $('fDemo').checked = !!b.demo;
   $('sU').placeholder = 'garson2.' + id;
+  $('dHint').textContent = id; $('dKod').value = ''; $('dBtn').disabled = true; $('dMsg').textContent = '';
   if (payUnsub) payUnsub();
   payUnsub = db.collection('businesses').doc(id).collection('payments').orderBy('t').onSnapshot(function(qs){
     var L = $('payList'); L.textContent = ''; var a = []; qs.forEach(function(d){ a.push(d.data()); }); a.reverse();
@@ -363,6 +423,7 @@ function openBiz(id){
   show('vBiz');
 }
 function renderBiz(){
+  renderStatus();
   var b = BIZ[cur]; if (!b) return; var p = planOf(b.plan);
   $('bName').textContent = b.name || cur; $('bSub').textContent = 'Kod: ' + cur + ((b.contact || {}).sehir ? ' · ' + b.contact.sehir : '');
   var ch = $('bChip'); ch.textContent = ''; ch.appendChild(chip(b));

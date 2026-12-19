@@ -52,6 +52,14 @@
   .err{margin:0;text-align:center;color:var(--red);font-size:14px}
   .hint{margin:0;padding:12px 14px;border:1px dashed var(--line);border-radius:12px;font-size:12px;line-height:1.7;color:var(--soft);text-align:center}
   .hint b{color:var(--goldT)}
+  .lockv{min-height:100vh;min-height:100dvh;display:flex;align-items:center;justify-content:center;padding:24px}
+  .lockc{max-width:440px;width:100%;background:var(--card);border:1px solid #fff;box-shadow:var(--shadow);border-radius:28px;padding:32px 24px;display:flex;flex-direction:column;align-items:center;gap:12px;text-align:center}
+  .lockc svg{background:#F2B705;border-radius:24px;padding:14px;box-sizing:content-box;width:40px;height:40px}
+  .lockc h1{margin:6px 0 0;font-size:22px}
+  .lockc p{margin:0;font-size:14.5px;line-height:1.6;color:var(--muted)}
+  .lbtn{display:flex;align-items:center;justify-content:center;width:100%;text-decoration:none;background:#14120F;color:#F2B705;border-radius:16px;margin-top:8px}
+  .lcall{color:var(--muted);font-size:14px;min-height:44px;display:flex;align-items:center}
+  .subwarn{margin:12px 0 0;padding:12px 16px;border-radius:18px;background:#FCE3D9;color:#7A2E12;font-size:13.5px;font-weight:500;line-height:1.5}
 
   /* Uygulama */
   .app{min-height:100vh;padding-bottom:calc(104px + env(safe-area-inset-bottom))}
@@ -250,6 +258,18 @@
   <p class="hint">Hesabınızı getmisafir ekibi oluşturur.<br>Şifrenizi unuttuysanız bize yazın.</p>
 </section>
 
+<!-- ============ KİLİT ============ -->
+<section class="lockv" id="lock" hidden>
+  <div class="lockc">
+    <svg width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="#14120F" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2.5"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>
+    <h1 id="lockT"></h1>
+    <p id="lockP"></p>
+    <a class="btn lbtn" href="https://wa.me/905428071235">WhatsApp'tan yazın</a>
+    <a class="lcall" href="tel:+905428071235">ya da arayın</a>
+    <button type="button" class="out" id="lockOut">Çıkış yap</button>
+  </div>
+</section>
+
 <!-- ============ UYGULAMA ============ -->
 <div class="app" id="app" hidden>
   <div class="shell">
@@ -257,6 +277,7 @@
     <div class="biz"><span class="av" id="bizAv"></span><span><b id="bizName"></b><small id="bizRole"></small></span></div>
     <span class="live" id="liveChip"><i></i>Canlı · siparişe açık</span>
   </div></header>
+  <p class="subwarn" id="subWarn" role="status" hidden></p>
   <section class="strip" id="strip" aria-label="Bugünün özeti"></section>
   </div>
   <div class="views" id="views">
@@ -341,7 +362,12 @@ try {
 } catch(e) {}
 var MAIL = '@getmisafir.app';
 function bizOf(u){ var p = u.split('.'); return p[p.length - 1]; }
-var STAFF = {};
+var STAFF = {}, BDOC = {};
+/* Abonelik kilidi: askıda / iptal ya da süre bitiminden 3 gün sonra */
+var GRACE = 3 * 86400000;
+function subEnd(b){ return Math.max(b.paidUntil || 0, b.trialUntil || 0); }
+function lockOf(b){ if (!b || b.demo) return null; if (b.status === 'askida' || b.status === 'iptal') return b.status;
+  var end = subEnd(b); if (!end) return null; return Date.now() > end + GRACE ? 'doldu' : null; }
 
 /* ---------- İşletmeler (demo) ---------- */
 var BIZS = {
@@ -379,7 +405,7 @@ function startSession(u){
     starting = false;
     var staff = d.exists ? (d.data().staff || {}) : {}, role = staff[u];
     if (!role || !BIZS[biz]) { loginErr('Bu hesap bir işletmeye bağlı değil.'); FB.auth.signOut(); return; }
-    STAFF = staff; me = { user:u, role:role, name:ROLE[role] || role, biz:biz }; B = BIZS[biz];
+    STAFF = staff; BDOC = d.data() || {}; me = { user:u, role:role, name:ROLE[role] || role, biz:biz }; B = BIZS[biz];
     initBus(); liveStart(); known = null; view = 'orders'; render();
   }).catch(function(){ starting = false; loginErr('İşletme bilgisi alınamadı. İnternet bağlantınızı kontrol edin.'); FB.auth.signOut(); });
 }
@@ -397,6 +423,7 @@ if (FB.auth) FB.auth.onAuthStateChanged(function(user){
   if (user && !me) startSession(user.email.split('@')[0]);
   if (!user && me) { liveStop(); me = null; B = null; render(); }
 });
+document.getElementById('lockOut').addEventListener('click', function(){ document.getElementById('logout').click(); });
 document.getElementById('logout').addEventListener('click', function(){ liveStop(); me = null; B = null; render(); if (FB.auth) FB.auth.signOut(); });
 
 /* ---------- Sipariş kanalı (menüyle aynı) ---------- */
@@ -425,6 +452,7 @@ function liveStart(){
     setJ(KEY, arr.slice(-400)); if (!me) return; check(); renderMenuIfOpen(); if (view === 'more') renderMore(); if (tablesOn()) renderTables();
   }, function(){ toast('Canlı bağlantı kesildi. Sayfayı yenileyin.'); }));
   var d0 = new Date(); d0.setHours(0, 0, 0, 0);
+  unsubs.push(bizRef().onSnapshot(function(d){ if (!d.exists) { BDOC = { status:'iptal' }; } else { BDOC = d.data() || {}; STAFF = BDOC.staff || STAFF; } if (me) render(); }, function(){}));
   unsubs.push(bizRef().collection('tables').onSnapshot(function(qs){ TBL = {}; qs.forEach(function(d){ TBL[d.id] = d.data().closedAt || 0; }); if (me && tablesOn()) renderTables(); if (me) renderStrip(); refreshSheet(); }, function(){}));
   unsubs.push(bizRef().collection('closures').where('closedAt', '>=', d0.getTime()).orderBy('closedAt').onSnapshot(function(qs){ CLOSED = []; qs.forEach(function(d){ CLOSED.push(d.data()); }); if (me && tablesOn()) renderTables(); }, function(){}));
   unsubs.push(bizRef().collection('public').doc('menu').onSnapshot(function(d){ setJ(ovKey(), d.exists ? d.data() : {}); if (me) renderMenuIfOpen(); }, function(){}));
@@ -727,8 +755,18 @@ function renderTabs(newN){
   });
 }
 function render(){
-  document.getElementById('login').hidden = !!me; document.getElementById('app').hidden = !me;
+  var lk = me ? lockOf(BDOC) : null;
+  document.getElementById('login').hidden = !!me; document.getElementById('app').hidden = !me || !!lk; document.getElementById('lock').hidden = !lk;
   if (!me) { document.title = 'getmisafir · İşletme girişi'; return; }
+  if (lk) {
+    document.getElementById('lockT').textContent = lk === 'doldu' ? 'Aboneliğinizin süresi doldu' : (lk === 'askida' ? 'Hesabınız askıya alındı' : 'Aboneliğiniz sona erdi');
+    document.getElementById('lockP').textContent = B.name + ' için getmisafir şu an kapalı. Misafirleriniz menüyü görebilir ama sipariş gönderemez. Yeniden açmak için bizimle iletişime geçin; ödeme alındığında uygulama hemen açılır.';
+    document.title = 'getmisafir · ' + B.name; return;
+  }
+  var end = subEnd(BDOC), wn = document.getElementById('subWarn');
+  if (!BDOC.demo && end && Date.now() > end && me.role === 'sahip') { wn.hidden = false; var left = Math.max(1, Math.ceil((end + GRACE - Date.now()) / 86400000)); wn.textContent = 'Aboneliğinizin süresi doldu. ' + left + ' gün içinde yenilenmezse uygulama kilitlenecek ve misafirler sipariş gönderemeyecek.'; }
+  else if (!BDOC.demo && end && end - Date.now() < 3 * 86400000 && me.role === 'sahip') { wn.hidden = false; wn.textContent = 'Aboneliğiniz ' + new Date(end).toLocaleDateString('tr-TR', { day:'numeric', month:'long' }) + ' tarihinde bitiyor. Kesinti olmaması için bizimle iletişime geçin.'; }
+  else wn.hidden = true;
   document.getElementById('bizAv').textContent = B.name.charAt(0);
   document.getElementById('bizName').textContent = B.name + ' · ' + B.sub;
   document.getElementById('bizRole').textContent = ROLE[me.role] + ' · ' + me.user;
