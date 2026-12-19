@@ -8,62 +8,87 @@
 <title>getmisafir · Yönetim paneli</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap">
 <style>
-  :root{--bg:#14120F;--card:#1E1B17;--card2:#26221C;--line:#36312A;--text:#F5EFE3;--muted:#B8B0A2;--soft:#958E81;--gold:#F2B705;--green:#8BC48A;--orange:#F0A35E;--red:#FF8A7A;--blue:#8AB4F8}
+  :root{--bg:#F6F0E3;--card:rgba(255,255,255,.82);--card2:#F5EFE3;--line:#EADFC9;--text:#14120F;--muted:#5F5850;--soft:#766E62;--gold:#F2B705;--goldT:#7A5E00;--green:#3E7A17;--orange:#A4521F;--red:#B4321F;--blue:#1D4ED8;--shadow:0 12px 32px rgba(70,52,10,.08)}
   *{box-sizing:border-box}
-  html,body{margin:0;background:var(--bg);color:var(--text);font-family:Poppins,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+  html,body{margin:0;background:var(--bg) linear-gradient(135deg,#FBF7EE 0%,#F3EAD6 55%,#F8F0DA 100%) fixed;color:var(--text);font-family:Poppins,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
   button,input,select,textarea{font:inherit;color:inherit}
-  main{max-width:720px;margin:0 auto;padding:18px 16px 110px}
+  main{max-width:760px;margin:0 auto;padding:18px 16px 120px}
   .top{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:6px 0 14px}
-  .wm{font-size:22px;font-weight:700;letter-spacing:-.6px}.wm span{font-weight:400;color:#B9B0A2}
-  .wm small{display:block;font-size:11px;font-weight:500;letter-spacing:2px;color:var(--gold);text-transform:uppercase}
+  .wm{font-size:22px;font-weight:700;letter-spacing:-.6px}.wm span{font-weight:400;color:#8F877A}
+  .wm small{display:block;font-size:11px;font-weight:600;letter-spacing:2px;color:var(--goldT);text-transform:uppercase}
   h1{font-size:24px;margin:6px 0 14px;letter-spacing:-.5px}
   h2{font-size:15px;margin:0 0 12px}
-  .card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;margin-bottom:12px}
+  .card{background:var(--card);border:1px solid #fff;box-shadow:var(--shadow);border-radius:22px;padding:18px;margin-bottom:14px}
   label{display:block;font-size:12.5px;color:var(--muted);margin:12px 0 5px}
-  input,select,textarea{width:100%;background:#120F0C;border:1px solid var(--line);border-radius:11px;font-size:15px;padding:10px 12px;min-height:46px}
+  input,select,textarea{width:100%;background:#fff;border:1px solid var(--line);border-radius:12px;font-size:15px;padding:10px 12px;min-height:46px}
   textarea{min-height:70px;resize:vertical}
   input:focus,select:focus,textarea:focus,button:focus-visible{outline:2px solid var(--gold);outline-offset:1px}
-  .btn{border:0;border-radius:12px;min-height:46px;padding:0 16px;font-weight:600;font-size:14.5px;cursor:pointer;background:var(--card2);border:1px solid var(--line)}
-  .btn.gold{background:var(--gold);color:#14120F;border-color:var(--gold)}
+  .btn{border:0;border-radius:999px;min-height:46px;padding:0 18px;font-weight:600;font-size:14.5px;cursor:pointer;background:#fff;border:1px solid var(--line)}
+  .btn.gold{background:#14120F;color:#F2B705;border-color:#14120F}
   .btn.ghost{background:transparent}
-  .btn.red{background:transparent;color:var(--red);border-color:#4A2E2A}
+  .btn.red{background:transparent;color:var(--red);border-color:#E9B9AE}
   .btn.full{width:100%}
   .btn:disabled{opacity:.5}
   .grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
   .kpis{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-bottom:12px}
-  .kpi{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px}
+  .kpi{background:var(--card);border:1px solid #fff;box-shadow:var(--shadow);border-radius:20px;padding:14px 16px}
   .kpi span{display:block;font-size:12px;color:var(--muted)}
   .kpi b{display:block;font-size:24px;margin-top:2px;letter-spacing:-.5px}
-  .kpi.g b{color:var(--gold)}
+  .kpi.g{grid-column:1/-1;background:#14120F;border-color:#14120F;color:#F5EFE3}.kpi.g span{color:#B9B0A2}.kpi.g b{color:#F2B705;font-size:28px}
   .chip{display:inline-flex;align-items:center;gap:5px;font-size:11.5px;font-weight:600;border-radius:999px;padding:3px 10px;white-space:nowrap}
-  .chip.aktif{background:rgba(139,196,138,.15);color:var(--green)}
-  .chip.deneme{background:rgba(138,180,248,.15);color:var(--blue)}
-  .chip.bitiyor{background:rgba(240,163,94,.16);color:var(--orange)}
-  .chip.doldu{background:rgba(255,138,122,.15);color:var(--red)}
-  .chip.demo,.chip.yok{background:rgba(245,239,227,.08);color:var(--muted)}
-  .biz{display:block;width:100%;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:10px;cursor:pointer}
-  .biz:hover{border-color:rgba(242,183,5,.45)}
+  .chip.aktif{background:#E4F0D6;color:var(--green)}
+  .chip.deneme{background:#E1E8FB;color:var(--blue)}
+  .chip.bitiyor{background:#FCEFC4;color:#6A4A00}
+  .chip.doldu{background:#14120F;color:#F2B705}
+  .chip.demo,.chip.yok{background:#EDE4D1;color:var(--muted)}
+  .biz{display:block;width:100%;text-align:left;background:var(--card);border:1px solid #fff;box-shadow:0 6px 18px rgba(70,52,10,.06);border-radius:18px;padding:14px 16px;margin-bottom:10px;cursor:pointer}
+  .biz:hover{border-color:#F2B705}
   .biz .r1{display:flex;justify-content:space-between;align-items:center;gap:8px}
   .biz b{font-size:16px}
   .biz .r2{display:flex;justify-content:space-between;gap:8px;margin-top:6px;font-size:12.5px;color:var(--muted)}
   .filters{display:flex;gap:6px;overflow-x:auto;margin-bottom:12px;padding-bottom:2px}
-  .filters button{border:1px solid var(--line);background:transparent;border-radius:999px;padding:7px 13px;font-size:13px;color:var(--muted);white-space:nowrap;cursor:pointer;min-height:36px}
-  .filters button[aria-pressed=true]{background:var(--gold);color:#14120F;border-color:var(--gold);font-weight:600}
+  .filters button{border:1px solid var(--line);background:#fff;border-radius:999px;padding:7px 13px;font-size:13px;color:var(--muted);white-space:nowrap;cursor:pointer;min-height:36px}
+  .filters button[aria-pressed=true]{background:#14120F;color:#F2B705;border-color:#14120F;font-weight:600}
   .li{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line);font-size:14px}
   .li:last-child{border-bottom:0}
   .li small{display:block;color:var(--soft);font-size:12px}
   .mute{color:var(--muted);font-size:13px;line-height:1.5}
   .msg{font-size:13.5px;margin-top:10px;white-space:pre-line;line-height:1.5}
   .ok{color:var(--green)}.err{color:var(--red)}
-  .tabs{position:fixed;left:0;right:0;bottom:0;background:rgba(20,18,15,.96);backdrop-filter:blur(10px);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(3,1fr);padding:6px 8px max(8px,env(safe-area-inset-bottom));z-index:10}
-  .tabs button{background:none;border:0;color:var(--soft);display:flex;flex-direction:column;align-items:center;gap:3px;font-size:11.5px;padding:6px 0;cursor:pointer;min-height:50px}
-  .tabs button[aria-current=page]{color:var(--gold)}
+  .tabs{position:fixed;left:12px;right:12px;bottom:calc(10px + env(safe-area-inset-bottom));background:#14120F;border-radius:30px;display:grid;grid-template-columns:repeat(3,1fr);gap:4px;padding:6px;z-index:10;box-shadow:0 14px 34px rgba(20,18,15,.28)}
+  .tabs .lgm{display:none}
+  .tabs button{background:none;border:0;color:#B9B0A2;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:11.5px;padding:6px 0;cursor:pointer;min-height:54px;border-radius:24px}
+  .tabs button[aria-current=page]{color:#14120F;background:#F2B705;font-weight:600}
+  .hero{background:var(--card);border:1px solid #fff;box-shadow:var(--shadow);border-radius:24px;overflow:hidden;margin-bottom:14px}
+  .hero .band{height:46px;background:linear-gradient(110deg,#14120F 0%,#2E2617 100%)}
+  .hero .in{display:flex;align-items:flex-end;gap:14px;padding:0 18px 16px;flex-wrap:wrap}
+  .hero .av{width:60px;height:60px;margin-top:-30px;border-radius:50%;background:#F2B705;border:3px solid #fff;display:flex;align-items:center;justify-content:center;font-size:26px;font-weight:700;box-shadow:0 6px 16px rgba(0,0,0,.14);flex:0 0 auto}
+  .hero h1{margin:0;font-size:21px}
+  .hero .who{flex:1;min-width:160px}
+  .hero .acts{display:flex;gap:8px}
+  .ogrid{display:grid;gap:0}
+  .pd{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+  .pd div{background:var(--card2);border-radius:16px;padding:12px;text-align:center;font-size:13px;color:var(--muted)}
+  .pd b{display:block;font-size:24px;color:var(--text)}
+  @media (min-width:860px){
+    main{max-width:1240px;margin:0;padding:20px 24px 40px 132px}
+    .tabs{left:20px;right:auto;top:20px;bottom:20px;width:76px;border-radius:38px;padding:16px 0;display:flex;flex-direction:column;align-items:center;gap:8px}
+    .tabs .lgm{display:flex;width:48px;height:48px;border-radius:16px;background:#F2B705;color:#14120F;align-items:center;justify-content:center;font-size:24px;font-weight:700;margin-bottom:8px}
+    .tabs button{width:56px;min-height:56px;border-radius:50%;font-size:0;gap:0}
+    .tabs button svg{width:24px;height:24px}
+    .hero .band{height:64px}.hero .av{width:76px;height:76px;margin-top:-38px;font-size:32px;border-width:4px}.hero h1{font-size:26px}.hero .in{padding:0 24px 18px}
+    .kpis{grid-template-columns:repeat(5,minmax(0,1fr));gap:16px}
+    .kpi.g{grid-column:auto}
+    .kpi{padding:18px 20px}.kpi b{font-size:30px}
+    .ogrid{grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;align-items:start}
+    #vList,#vBiz,#vNew,#vPlans{max-width:760px}
+  }
   .back{background:none;border:0;color:var(--muted);font-size:14px;padding:6px 0;cursor:pointer;display:inline-flex;align-items:center;gap:6px;min-height:40px}
   .head{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
   .big{font-size:13px;color:var(--muted);margin-top:4px}
   .ext{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}
-  .sheet{position:fixed;inset:0;background:rgba(0,0,0,.6);display:flex;align-items:flex-end;justify-content:center;z-index:30}
-  .sheet>div{background:var(--card);border:1px solid var(--line);border-radius:20px 20px 0 0;padding:20px 18px max(20px,env(safe-area-inset-bottom));width:100%;max-width:560px}
+  .sheet{position:fixed;inset:0;background:rgba(20,18,15,.45);backdrop-filter:blur(3px);display:flex;align-items:flex-end;justify-content:center;z-index:30}
+  .sheet>div{background:#FBF7EE;border:1px solid #fff;border-radius:26px 26px 0 0;padding:20px 18px max(20px,env(safe-area-inset-bottom));width:100%;max-width:560px}
   .prow{display:grid;grid-template-columns:1.2fr 1fr 1fr;gap:8px;align-items:end;margin-top:6px}
   .prow label{margin-top:6px}
   .srow{display:grid;grid-template-columns:1.3fr 1fr .9fr;gap:8px;align-items:end}
@@ -95,10 +120,17 @@
 
   <!-- Özet -->
   <section id="vOzet" hidden>
-    <h1>Özet</h1>
+    <div class="hero"><div class="band"></div><div class="in">
+      <div class="av" aria-hidden="true">m</div>
+      <div class="who"><h1>Hoş geldiniz</h1><div class="big" id="who"></div></div>
+      <div class="acts"><button class="btn" type="button" id="hPlans">Paketler</button><button class="btn gold" type="button" id="hNew">+ Yeni işletme</button></div>
+    </div></div>
     <div class="kpis" id="kpis"></div>
-    <div class="card"><h2>Yakında bitecekler</h2><div id="soon"></div></div>
-    <div class="card"><h2>Son ödemeler</h2><div id="lastPay"><p class="mute">İşletmeye girince ödeme geçmişi görünür.</p></div></div>
+    <div class="ogrid">
+      <div class="card"><h2>Yakında bitecekler</h2><div id="soon"></div></div>
+      <div class="card"><h2>Son ödemeler</h2><div id="lastPay"><p class="mute">İşletmeye girince ödeme geçmişi görünür.</p></div></div>
+      <div class="card"><h2>Paketlere göre</h2><div class="pd" id="planDist"></div><p class="mute" style="margin:12px 0 0">Demo işletmeler sayılmaz.</p></div>
+    </div>
   </section>
 
   <!-- İşletmeler -->
@@ -191,7 +223,7 @@
   </section>
 </main>
 
-<nav class="tabs" id="tabs" hidden aria-label="Bölümler">
+<nav class="tabs" id="tabs" hidden aria-label="Bölümler"><span class="lgm" aria-hidden="true">m</span>
   <button type="button" data-v="vOzet"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M5 20V11M11 20V5M17 20v-7M3 20h18"/></svg>Özet</button>
   <button type="button" data-v="vList"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 21h18M5 21V8l7-5 7 5v13M9 21v-6h6v6"/></svg>İşletmeler</button>
   <button type="button" data-v="vPlans"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12 12 20 4 12V4h8z"/><circle cx="8.5" cy="8.5" r="1.5"/></svg>Paketler</button>
@@ -267,6 +299,8 @@ function show(v){
 [].forEach.call(document.querySelectorAll('#tabs button'), function(b){ b.onclick = function(){ show(b.dataset.v); }; });
 $('backBtn').onclick = function(){ cur = null; if (payUnsub) payUnsub(); show('vList'); };
 $('newBack').onclick = function(){ show('vList'); };
+$('hPlans').onclick = function(){ show('vPlans'); };
+$('hNew').onclick = function(){ $('newBtn').click(); };
 $('newBtn').onclick = function(){ $('nForm').reset(); $('nMsg').textContent = ''; fillPlans($('nPlan'), 'siparis'); show('vNew'); };
 
 function renderAll(){
@@ -283,7 +317,10 @@ function renderOzet(){
     if ((b.paidUntil || 0) > Date.now() && !b.demo) { var p = planOf(b.plan); if (p && p.aylik) gelir += Number(p.aylik); } });
   var k = $('kpis'); k.textContent = '';
   [['Toplam işletme', ids.filter(function(i){ return !BIZ[i].demo; }).length], ['Aktif (ödemeli)', c.aktif + c.bitiyor], ['Denemede', c.deneme], ['Süresi dolan', c.doldu]].forEach(function(x){ var d = el('div', 'kpi'); d.appendChild(el('span', null, x[0])); d.appendChild(el('b', null, String(x[1]))); k.appendChild(d); });
-  var g = el('div', 'kpi g'); g.style.gridColumn = 'span 2'; g.appendChild(el('span', null, 'Aylık abonelik geliri (tahmini)')); g.appendChild(el('b', null, gelir ? tl(gelir) : '–')); k.appendChild(g);
+  var g = el('div', 'kpi g'); g.appendChild(el('span', null, 'Aylık gelir (tahmini)')); g.appendChild(el('b', null, gelir ? tl(gelir) : '–')); k.appendChild(g);
+  var pd = $('planDist'); pd.textContent = '';
+  PLANS.forEach(function(p){ var n = ids.filter(function(i){ return !BIZ[i].demo && BIZ[i].plan === p.id; }).length, d = el('div'); d.appendChild(el('b', null, String(n))); d.appendChild(document.createTextNode(p.ad)); pd.appendChild(d); });
+  var u = auth.currentUser; $('who').textContent = 'getmisafir yönetim' + (u && u.email ? ' · ' + u.email : '');
   var s = $('soon'); s.textContent = '';
   var soon = ids.filter(function(id){ var x = stateOf(BIZ[id]).k; return x === 'bitiyor' || x === 'doldu'; }).sort(function(a, b){ return endOf(BIZ[a]) - endOf(BIZ[b]); });
   if (!soon.length) s.appendChild(el('p', 'mute', 'Şu an süresi bitmek üzere olan işletme yok.'));
